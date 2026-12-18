@@ -7,8 +7,8 @@ export const RECOMMENDATIONS_STATUS = 'DRAFT - not yet reviewed by agricultural 
 
 export const RECOMMENDATIONS = {
   'Healthy': {
-    pathogen: 'None detected among the five target diseases.',
-    symptoms: 'No visible symptoms of Bacterial Leaf Blight, Sheath Blight, Leaf Blast, Leaf Scald or Brown Spot in the scanned area.',
+    pathogen: 'None detected among the eleven target problems.',
+    symptoms: 'No visible symptoms of the supported diseases, pest damage or snail eggs in the scanned area.',
     conditions: '-',
     management: 'Continue routine field monitoring. Check other leaves and plants, since only one leaf area was assessed.',
   },
@@ -42,7 +42,43 @@ export const RECOMMENDATIONS = {
     conditions: 'Poor or nutrient-deficient soil (for example low potassium or silicon) and drought stress.',
     management: 'Improve soil fertility, use clean or treated seed and resistant varieties, and avoid water stress. Ask agricultural personnel for local advice.',
   },
+  'Tungro': {
+    pathogen: 'Rice tungro bacilliform and spherical viruses, spread by green leafhoppers.',
+    symptoms: 'Yellow to orange-yellow leaves starting from the tip, stunted plants and fewer tillers.',
+    conditions: 'Many green leafhoppers, nearby infected plants or ratoons, and staggered planting.',
+    management: 'Remove and destroy infected plants, plow under stubble, plant resistant varieties and synchronize planting. Ask agricultural personnel about leafhopper control.',
+  },
+  'Rice Hispa': {
+    pathogen: 'Insect pest: rice hispa beetle (Dicladispa armigera).',
+    symptoms: 'White parallel streaks where adults scrape the leaf, and whitish blotches from larvae mining inside the leaf.',
+    conditions: 'Heavy nitrogen, dense young crop and grassy weeds near the field.',
+    management: 'Clip and destroy infested leaf tips, remove grassy weeds and avoid excess nitrogen. Ask agricultural personnel before using insecticide.',
+  },
+  'Bacterial Leaf Streak': {
+    pathogen: 'Bacterium Xanthomonas oryzae pv. oryzicola.',
+    symptoms: 'Narrow, dark-green to translucent streaks between leaf veins that turn yellow-orange to brown, often with tiny amber droplets.',
+    conditions: 'Warm, humid weather with wind and rain, and wounded leaves.',
+    management: 'Use clean seed and resistant varieties, balance nitrogen, avoid wounding plants and remove infected stubble. Report spread to the municipal agriculture office.',
+  },
+  'Narrow Brown Spot': {
+    pathogen: 'Fungus Cercospora janseana (Sphaerulina oryzina).',
+    symptoms: 'Short, narrow, brown linear spots parallel to the leaf veins.',
+    conditions: 'Low potassium, late crop stages and warm, humid weather.',
+    management: 'Use balanced fertilizer with enough potassium and resistant varieties. Ask agricultural personnel before using fungicide.',
+  },
+  'Golden Apple Snail': {
+    pathogen: 'Pest: golden apple snail (Pomacea canaliculata); the scan shows its bright pink egg clusters.',
+    symptoms: 'Pink egg masses on stems, stakes or bunds; missing or cut young seedlings in flooded areas.',
+    conditions: 'Flooded fields, especially in the first weeks after transplanting or direct seeding.',
+    management: 'Hand-pick snails and crush pink eggs, place stakes to collect eggs, drain the field briefly, and put screens on water inlets. Ask agricultural personnel before using molluscicide.',
+  },
+  'Stem Borer Damage': {
+    pathogen: 'Insect pest: rice stem borers (for example yellow stem borer, Scirpophaga incertulas).',
+    symptoms: 'Dead, dried central shoot on young plants (deadheart), or white empty panicles at heading (whitehead).',
+    conditions: 'Moth flights near planting time and stubble left from the last crop.',
+    management: 'Destroy stubble after harvest, collect egg masses, pull out deadhearts, and plant in sync with neighbours. Ask agricultural personnel before using insecticide.',
+  },
 };
 
-export const UNCERTAIN_EXPLANATION = 'The model score was below the validated threshold, or the image did not meet the quality rules. The leaf may also show a condition outside the six supported categories. This app cannot identify unknown diseases.';
+export const UNCERTAIN_EXPLANATION = 'The model score was below the validated threshold, or the image did not meet the quality rules. The plant may also show a condition outside the twelve supported categories. This app cannot identify unknown diseases or pests.';
 export const SCORE_NOTE = 'The percentage is the model\u2019s score for this class. It is not disease severity and not a confirmed diagnosis.';

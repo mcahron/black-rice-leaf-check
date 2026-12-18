@@ -538,7 +538,7 @@ function renderAbout() {
   const placeholder = state.cfg.models.some(m => m.format === 'placeholder');
   $('aboutBody').innerHTML = `
     ${placeholder ? '<div class="note"><b>Placeholder models.</b> The current models give fake scores so the app can be tested before training. Do not use their results.</div>' : ''}
-    <p>Classifies one selected leaf area into six categories: ${state.cfg.classOrder.map(esc).join(', ')}.</p>
+    <p>Classifies one selected leaf or plant area into ${state.cfg.classOrder.length} categories: ${state.cfg.classOrder.map(esc).join(', ')}.</p>
     <p class="muted">The square is a positioning guide only. The app does not find lesions, measure severity or classify mixed infections.
       ${esc(SCORE_NOTE)} Recommendations: ${esc(RECOMMENDATIONS_STATUS)}.</p>
     <p class="muted">App ${APP_VERSION} \u00b7 LiteRT.js ${LITERT_VERSION} \u00b7 input ${INPUT_SIZE}\u00d7${INPUT_SIZE} \u00b7 ${navigator.onLine ? 'online' : 'offline'} \u00b7 ${isStandalone() ? 'installed' : 'in browser'}</p>`;

@@ -2,13 +2,13 @@
 
 First version (0.1.0) of the research app from Chapter 3, built as an installable web app (PWA) so the same app works on Android and iPhone at no cost. After it is opened once over HTTPS and added to the home screen, it has its own icon, opens full screen and works with Wi-Fi and mobile data off.
 
-**Status: trained models (v0.2.0).** `models/models.json` lists the seed 33 baseline and fine-tuned MobileNetV2 models in float32 and int8, made by the pipeline in `FINAL_THESIS/cnn`. No confidence threshold has passed the Chapter 3 validation rule yet, so `threshold` is `null` and disease labels are withheld behind the uncertain message. The research view still shows every score.
+**Status: 12-class trained models (v0.3.0).** `models/models.json` lists the seed 33 frozen-baseline and fine-tuned MobileNetV2 models, each in float32 (8.5 MB) and int8 (2.6 MB), made by the pipeline in `FINAL_THESIS/cnn12`. Every confidence threshold passed the Chapter 3 validation-only Wilson rule: 0.5 for fine-tuned and 0.9 for baseline. The default model is fine-tuned int8. Test results are in `FINAL_THESIS/cnn12/results/summary.md`.
 
 ## What it does (mapped to Chapter 3, Table 1)
 
 | Requirement | Where |
 |---|---|
-| Six categories, fixed class order | `models/models.json` (`classOrder`) |
+| Twelve categories, fixed class order | `models/models.json` (`classOrder`) |
 | Capture with a square guide, matching crop | `js/camera.js` (`guideRect` maps the guide through `object-fit: cover` to camera pixels) |
 | Live classification, one inference at a time, pause | `js/app.js` (`liveTick`, `stopLive`) |
 | Baseline / fine-tuned switch, same preprocessing | model chooser; `js/preprocess.js` is shared by every model |
