@@ -1,0 +1,65 @@
+// Service worker: keeps the app, its models and the LiteRT.js runtime on the
+// phone so classification works with Wi-Fi and mobile data turned off.
+// Bump CACHE_VERSION whenever app files or models change.
+
+const CACHE_VERSION = 'brl-v0.1.0';
+const SHELL = [
+  './', './index.html', './manifest.webmanifest', './css/app.css',
+  './js/app.js', './js/config.js', './js/camera.js', './js/engine.js', './js/preprocess.js', './js/store.js', './js/recommendations.js',
+  './models/models.json',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
+];
+const RUNTIME_HOSTS = ['cdn.jsdelivr.net'];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+    await cache.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })));
+    // Pre-cache every bundled model file listed in models.json.
+    try {
+      const cfg = await (await fetch('./models/models.json', { cache: 'reload' })).json();
+      const files = cfg.models.map(m => m.file).filter(Boolean);
+      await cache.addAll(files.map(f => new Request(f, { cache: 'reload' })));
+    } catch (e) { console.warn('Model pre-cache failed', e); }
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key !== CACHE_VERSION) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const sameOrigin = url.origin === self.location.origin;
+  if (!sameOrigin && !RUNTIME_HOSTS.includes(url.hostname)) return;
+
+  if (req.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      try {
+        const fresh = await fetch(req);
+        cache.put('./index.html', fresh.clone());
+        return fresh;
+      } catch {
+        return (await cache.match('./index.html')) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Cache first, then network (and keep a copy for offline use).
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+    const hit = await cache.match(req, { ignoreSearch: sameOrigin });
+    if (hit) return hit;
+    const res = await fetch(req);
+    if (res.ok || res.type === 'opaque') cache.put(req, res.clone());
+    return res;
+  })());
+});

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Self-test</title></head>
+<body>
+<!-- Developer self-test. Run in headless Chrome/Edge with a fake camera:
+     --use-fake-device-for-media-stream --use-fake-ui-for-media-stream
+     It opens the app in a frame, checks the service worker, runs a capture,
+     a paired run, a live session and a CSV export, then prints a report. -->
+<iframe id="f" src="../index.html" allow="camera" style="width:400px;height:800px"></iframe>
+<pre id="out">running</pre>
+<script>
+const out = [];
+const say = s => { out.push(s); document.getElementById('out').textContent = out.join('\n'); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function waitFor(fn, ms = 10000) { const t = Date.now(); while (Date.now() - t < ms) { const v = fn(); if (v) return v; await sleep(100); } return null; }
+(async () => {
+  try {
+    const f = document.getElementById('f');
+    await new Promise(r => f.addEventListener('load', r, { once: true }));
+    const w = f.contentWindow, d = w.document;
+    const loaded = await waitFor(() => !/loading/i.test(d.getElementById('modelName').textContent) && d.getElementById('modelName').textContent !== 'Loading…');
+    say('model: ' + d.getElementById('modelName').textContent + (loaded ? '' : ' (timeout)'));
+    const camOk = await waitFor(() => d.getElementById('video').videoWidth > 0, 8000);
+    say('camera: ' + (camOk ? d.getElementById('video').videoWidth + 'x' + d.getElementById('video').videoHeight : 'NOT READY; msg=' + d.getElementById('camMsgText').textContent));
+    const reg = await waitFor(() => w.navigator.serviceWorker.controller || null, 6000);
+    const regs = await w.navigator.serviceWorker.getRegistrations();
+    say('service worker registrations: ' + regs.length + (regs[0] ? ' state=' + (regs[0].active ? regs[0].active.state : 'installing') : ''));
+    const keys = await w.caches.keys();
+    for (const k of keys) { const c = await w.caches.open(k); say('cache ' + k + ': ' + (await c.keys()).length + ' entries'); }
+
+    // capture
+    d.getElementById('mainBtn').click();
+    const res = await waitFor(() => !d.getElementById('resultSheet').hidden && d.querySelector('.result-class'));
+    say('capture result: ' + (res ? res.textContent : 'NONE'));
+    const pair = d.getElementById('pairBtn');
+    if (pair) { pair.click(); await waitFor(() => d.querySelector('.pair .result-class')); say('paired result: ' + (d.querySelector('.pair .result-class') || {}).textContent); }
+    d.getElementById('closeResultBtn').click();
+
+    // live
+    d.querySelector('.seg button[data-mode="live"]').click();
+    await sleep(300);
+    d.getElementById('mainBtn').click();
+    await sleep(5000);
+    say('live stats: ' + d.getElementById('liveStats').textContent);
+    say('live result: ' + d.getElementById('liveResult').textContent.trim().slice(0, 120));
+    d.getElementById('mainBtn').click();
+    await sleep(800);
+    say('live guidance button: ' + !!d.getElementById('liveGuideBtn'));
+
+    const store = await import(new URL('js/store.js', w.location.href).href);
+    const recs = await store.allRecords();
+    say('records: ' + recs.length + ' types=' + [...new Set(recs.map(r => r.type))].join(','));
+    const live = recs.filter(r => r.type === 'live_session').pop();
+    if (live) say('live_session: ' + JSON.stringify(live.details));
+    const cfg = await (await w.fetch('./models/models.json')).json();
+    const csv = store.toCSV(recs, cfg.classOrder);
+    say('csv lines: ' + csv.split('\r\n').length + ' header cols: ' + csv.split('\r\n')[0].split(',').length);
+    const fails = recs.filter(r => r.success === false).map(r => r.type + ':' + r.error);
+    say('failed records: ' + (fails.join(' | ') || 'none'));
+    say('DONE');
+  } catch (e) { say('ERROR ' + e.stack); }
+})();
+</script>
+</body>
+</html>

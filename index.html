@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Black Rice Leaf Check</title>
+  <meta name="description" content="Offline black rice leaf disease classification for research testing.">
+  <meta name="theme-color" content="#14321f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <!-- iPhone / iPad: home screen icon and full-screen launch -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Leaf Check">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="modelBtn" class="chip" type="button" aria-haspopup="dialog">
+      <span class="chip-label">Model</span>
+      <span id="modelName">Loading…</span>
+    </button>
+    <div class="seg" role="tablist" aria-label="Mode">
+      <button type="button" data-mode="capture" class="active" role="tab">Capture</button>
+      <button type="button" data-mode="live" role="tab">Live</button>
+    </div>
+    <button id="menuBtn" class="icon-btn" type="button" aria-label="Menu">&#9776;</button>
+  </header>
+
+  <main id="cameraView" class="camera">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="shade"></div>
+    <div id="guide" class="guide" aria-hidden="true"><span>Place one leaf area inside the square</span></div>
+    <div id="liveResult" class="live-result" hidden></div>
+    <div id="liveStats" class="live-stats" hidden></div>
+    <div id="camMsg" class="cam-msg" hidden>
+      <p id="camMsgText"></p>
+      <button id="camRetryBtn" type="button" class="btn">Try camera again</button>
+    </div>
+  </main>
+
+  <footer class="controls">
+    <button id="galleryBtn" type="button" class="side-btn" aria-label="Open saved image">
+      <span class="ico">&#128444;</span><span>Image</span>
+    </button>
+    <button id="mainBtn" type="button" class="shutter" aria-label="Capture"></button>
+    <button id="logBtn" type="button" class="side-btn" aria-label="Research log">
+      <span class="ico">&#128203;</span><span id="logCount">Log</span>
+    </button>
+  </footer>
+
+  <!-- Result sheet -->
+  <section id="resultSheet" class="sheet" hidden role="dialog" aria-label="Result">
+    <div class="sheet-card">
+      <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
+      <div id="resultBody"></div>
+    </div>
+  </section>
+
+  <!-- Model chooser -->
+  <section id="modelSheet" class="sheet" hidden role="dialog" aria-label="Choose model">
+    <div class="sheet-card">
+      <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
+      <h2>Choose model</h2>
+      <p class="muted">Switching models never changes the crop, preprocessing, class order, recommendations or display rules.</p>
+      <div id="modelList" class="list"></div>
+    </div>
+  </section>
+
+  <!-- Menu -->
+  <section id="menuSheet" class="sheet" hidden role="dialog" aria-label="Menu">
+    <div class="sheet-card">
+      <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
+      <h2>Menu</h2>
+      <div class="list">
+        <button type="button" class="list-item" data-open="logSheet">Research log and export</button>
+        <button type="button" class="list-item" data-open="settingsSheet">Test settings</button>
+        <button type="button" class="list-item" id="installItem" data-open="installSheet">Install on this phone</button>
+        <button type="button" class="list-item" data-open="aboutSheet">About and limitations</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Research log -->
+  <section id="logSheet" class="sheet" hidden role="dialog" aria-label="Research log">
+    <div class="sheet-card">
+      <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
+      <h2>Research log</h2>
+      <p id="logSummary" class="muted"></p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="exportCsvBtn">Export CSV</button>
+        <button type="button" class="btn" id="exportJsonBtn">Export JSON + images</button>
+      </div>
+      <h3>Recent records</h3>
+      <div id="logList" class="log-list"></div>
+      <button type="button" class="btn danger" id="clearLogBtn">Clear log</button>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settingsSheet" class="sheet" hidden role="dialog" aria-label="Test settings">
+    <div class="sheet-card">
+      <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
+      <h2>Test settings</h2>
+      <label class="field">Test phone ID <input id="setDevice" type="text" placeholder="e.g. Phone A, Redmi Note 12, Android 14"></label>
+      <label class="field">Tester <input id="setTester" type="text" placeholder="Initials"></label>
+      <label class="field">Session or condition note <input id="setSession" type="text" placeholder="e.g. Layug visit 1, overcast"></label>
+      <label class="field">Live analysis interval (ms) <input id="setInterval" type="number" min="100" step="50"></label>
+      <label class="check"><input id="setLogFrames" type="checkbox"> Log every live frame (large logs)</label>
+      <p class="muted">These values are saved on this phone and written into every record.</p>
+    </div>
+  </section>
+
+  <!-- Install help -->
+  <section id="installSheet" class="sheet" hidden role="dialog" aria-label="Install">
+    <div class="sheet-card">
+      <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
+      <h2>Install on this phone</h2>
+      <div id="installBody"></div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="aboutSheet" class="sheet" hidden role="dialog" aria-label="About">
+    <div class="sheet-card">
+      <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
+      <h2>About</h2>
+      <div id="aboutBody"></div>
+    </div>
+  </section>
+
+  <input id="fileInput" type="file" accept="image/*" hidden>
+  <canvas id="workCanvas" width="224" height="224" hidden></canvas>
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

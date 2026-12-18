@@ -1,0 +1,27 @@
+{
+  "_comment": "classOrder MUST match the label map written by the training pipeline. Thresholds come from validation data only (Chapter 3 Wilson rule). threshold null = no validated threshold yet, labels withheld.",
+  "classOrder": ["Healthy", "Bacterial Leaf Blight", "Sheath Blight", "Leaf Blast", "Leaf Scald", "Brown Spot"],
+  "defaultModel": "placeholder-baseline",
+  "models": [
+    {
+      "id": "placeholder-baseline",
+      "label": "Baseline (placeholder)",
+      "condition": "baseline",
+      "format": "placeholder",
+      "seed": null,
+      "file": null,
+      "threshold": 0.6,
+      "placeholderSeed": 1
+    },
+    {
+      "id": "placeholder-finetuned",
+      "label": "Fine-tuned (placeholder)",
+      "condition": "fine-tuned",
+      "format": "placeholder",
+      "seed": null,
+      "file": null,
+      "threshold": 0.6,
+      "placeholderSeed": 2
+    }
+  ]
+}
