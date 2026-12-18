@@ -2,7 +2,7 @@
 
 First version (0.1.0) of the research app from Chapter 3, built as an installable web app (PWA) so the same app works on Android and iPhone at no cost. After it is opened once over HTTPS and added to the home screen, it has its own icon, opens full screen and works with Wi-Fi and mobile data off.
 
-**Status: the models are placeholders.** The two models in `models/models.json` produce fake but repeatable scores so every screen can be tested before training. Do not record their outputs as results.
+**Status: trained models (v0.2.0).** `models/models.json` lists the seed 33 baseline and fine-tuned MobileNetV2 models in float32 and int8, made by the pipeline in `FINAL_THESIS/cnn`. No confidence threshold has passed the Chapter 3 validation rule yet, so `threshold` is `null` and disease labels are withheld behind the uncertain message. The research view still shows every score.
 
 ## What it does (mapped to Chapter 3, Table 1)
 
