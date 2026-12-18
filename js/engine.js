@@ -71,7 +71,8 @@ class LiteRtEngine {
     this.model = await this.lrt.loadAndCompile(this.cfg.file, { accelerator: this.cfg.accelerator || 'wasm' });
     const details = typeof this.model.getInputDetails === 'function' ? this.model.getInputDetails() : null;
     const d = details && details[0];
-    if (d && d.shape) this.inputShape = Array.from(d.shape);
+    // A dynamic batch dimension (-1) is fixed to 1: one image per call.
+    if (d && d.shape) this.inputShape = Array.from(d.shape, v => (v < 0 ? 1 : v));
     if (d && d.dtype && !/float32/i.test(String(d.dtype))) {
       throw new Error(`Model input type is ${d.dtype}. LiteRT.js needs float32 input; export the int8 model with float32 input/output.`);
     }

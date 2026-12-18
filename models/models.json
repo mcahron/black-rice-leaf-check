@@ -1,27 +1,43 @@
 {
-  "_comment": "classOrder MUST match the label map written by the training pipeline. Thresholds come from validation data only (Chapter 3 Wilson rule). threshold null = no validated threshold yet, labels withheld.",
+  "_comment": "classOrder MUST match the label map written by the training pipeline (cnn/common.py). Thresholds come from validation data only (Chapter 3 Wilson rule, cnn/step4_export_and_threshold.py). threshold null = no candidate passed the rule, labels withheld. Seed 33 deployed: lowest fine-tuned validation loss.",
   "classOrder": ["Healthy", "Bacterial Leaf Blight", "Sheath Blight", "Leaf Blast", "Leaf Scald", "Brown Spot"],
-  "defaultModel": "placeholder-baseline",
+  "defaultModel": "finetuned-s33-float32",
   "models": [
     {
-      "id": "placeholder-baseline",
-      "label": "Baseline (placeholder)",
+      "id": "baseline-s33-float32",
+      "label": "Baseline (float32)",
       "condition": "baseline",
-      "format": "placeholder",
-      "seed": null,
-      "file": null,
-      "threshold": 0.6,
-      "placeholderSeed": 1
+      "format": "float32",
+      "seed": 33,
+      "file": "models/seed33_baseline_float32.tflite",
+      "threshold": null
     },
     {
-      "id": "placeholder-finetuned",
-      "label": "Fine-tuned (placeholder)",
+      "id": "finetuned-s33-float32",
+      "label": "Fine-tuned (float32)",
       "condition": "fine-tuned",
-      "format": "placeholder",
-      "seed": null,
-      "file": null,
-      "threshold": 0.6,
-      "placeholderSeed": 2
+      "format": "float32",
+      "seed": 33,
+      "file": "models/seed33_finetuned_float32.tflite",
+      "threshold": null
+    },
+    {
+      "id": "baseline-s33-int8",
+      "label": "Baseline (int8)",
+      "condition": "baseline",
+      "format": "int8",
+      "seed": 33,
+      "file": "models/seed33_baseline_int8.tflite",
+      "threshold": null
+    },
+    {
+      "id": "finetuned-s33-int8",
+      "label": "Fine-tuned (int8)",
+      "condition": "fine-tuned",
+      "format": "int8",
+      "seed": 33,
+      "file": "models/seed33_finetuned_int8.tflite",
+      "threshold": null
     }
   ]
 }
