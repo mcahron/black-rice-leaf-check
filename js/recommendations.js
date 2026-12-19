@@ -79,10 +79,10 @@ export const RECOMMENDATIONS = {
   },
   'Golden Apple Snail': {
     pathogen: 'Pest: golden apple snail (Pomacea canaliculata). The scan shows its pink egg masses.',
-    symptoms: 'Pink egg masses on stems, stakes or bunds; missing or cut young seedlings.',
-    conditions: 'Flooded fields, especially in the first weeks after transplanting.',
-    management: 'Protect young rice in the first days after transplanting. Hand-pick snails and remove and crush egg masses. Put stakes in the field for snails to lay eggs on, and screens on water inlets. Ducks can graze the field. Gugo, sambong or calamansi leaves in small canals attract snails for collecting.',
-    source: 'PhilRice, golden apple snail management (philrice.gov.ph).',
+    symptoms: 'Bright pink egg masses on stems, stakes or other objects above the water; cut stems, floating cut leaves and missing seedlings.',
+    conditions: 'Continuously flooded fields, especially with young seedlings in the first weeks after transplanting.',
+    management: 'Protect young rice in the first weeks after transplanting: keep the field well levelled, and from time to time lower the water to about 1-2 cm so snails cannot move and feed. Hand-pick snails and crush the egg masses. Put bamboo or wooden stakes in the field for snails to lay eggs on, then collect the eggs. Put screens with 5 mm mesh on water inlets. Ducks can be herded into the field once the rice is established.',
+    source: 'TNAU Agritech Portal: Golden apple snails; Jackson (2020), Pacific Pests fact sheet No. 441.',
   },
   'Stem Borer Damage': {
     pathogen: 'Insect pest: yellow and white rice stem borers (Scirpophaga spp.).',
@@ -158,9 +158,9 @@ export const RECOMMENDATIONS_TL = {
   },
   'Golden Apple Snail': {
     pathogen: 'Peste: golden kuhol (Pomacea canaliculata). Ang nakita ng app ay ang pink na itlog nito.',
-    symptoms: 'Pink na kumpol ng itlog sa tangkay, tulos o pilapil; nawawala o putol na batang punla.',
-    conditions: 'Binahang palayan, lalo na sa mga unang linggo pagkatapos maglipat-tanim.',
-    management: 'Bantayan ang batang palay sa mga unang araw pagkatapos maglipat-tanim. Pulutin ang kuhol at tanggalin at durugin ang mga itlog. Maglagay ng tulos para doon mangitlog ang kuhol, at screen sa daanan ng tubig. Puwedeng pakawalan ang mga pato sa palayan. Ang dahon ng gugo, sambong o kalamansi sa maliit na kanal ay nakakaakit ng kuhol para madaling pulutin.',
+    symptoms: 'Matingkad na pink na kumpol ng itlog sa tangkay, tulos o ibang bagay na nasa ibabaw ng tubig; putol na tangkay, lumulutang na putol na dahon at nawawalang punla.',
+    conditions: 'Palayang laging may baha, lalo na kung bata pa ang punla sa mga unang linggo pagkatapos maglipat-tanim.',
+    management: 'Protektahan ang batang palay sa mga unang linggo pagkatapos maglipat-tanim: panatilihing pantay ang palayan, at paminsan-minsan ibaba ang tubig sa mga 1-2 cm para hindi makagalaw at makakain ang kuhol. Pulutin ang kuhol at durugin ang mga itlog. Maglagay ng tulos na kawayan o kahoy para doon mangitlog ang kuhol, at kolektahin ang mga itlog. Maglagay ng screen na may 5 mm na butas sa daanan ng tubig. Puwedeng pakawalan ang mga pato sa palayan kapag matibay na ang palay.',
   },
   'Stem Borer Damage': {
     pathogen: 'Pesteng insekto: dilaw at puting stem borer o uod sa tangkay (Scirpophaga spp.).',

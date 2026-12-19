@@ -126,9 +126,9 @@ export const SIMPLE = {
   'Golden Apple Snail': {
     icon: '🐌', level: 'bad',
     tl: { name: 'Golden Kuhol (itlog)', short: 'May pink na itlog ng golden kuhol. Kinakain nito ang batang palay.',
-      steps: ['Pulutin ang kuhol at durugin ang pink na itlog.', 'Maglagay ng tulos (stake) para doon mangitlog.', 'Maglagay ng screen sa daanan ng tubig.'] },
+      steps: ['Pulutin ang kuhol at durugin ang pink na itlog.', 'Maglagay ng tulos (stake) para doon mangitlog.', 'Maglagay ng screen (5 mm) sa daanan ng tubig.'] },
     en: { name: 'Golden Apple Snail (eggs)', short: 'Pink snail eggs found. The snails eat young rice.',
-      steps: ['Pick the snails and crush the pink eggs.', 'Put stakes in the field for them to lay eggs on.', 'Put screens on water inlets.'] },
+      steps: ['Pick the snails and crush the pink eggs.', 'Put stakes in the field for them to lay eggs on.', 'Put 5 mm screens on water inlets.'] },
   },
   'Stem Borer Damage': {
     icon: '🐛', level: 'bad',
