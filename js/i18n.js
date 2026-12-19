@@ -28,7 +28,7 @@ const S = {
     pauseToRead: 'I-pause para makita ang gagawin',
     scoreNote: 'Ang porsiyento ay score ng model para sa class na ito. Hindi ito tindi ng sakit at hindi tiyak na diagnosis.',
     qualityLine: 'Kalidad ng litrato: liwanag {b}, contrast {c}, linaw {s}',
-    detailsEnOnly: 'Ang detalye sa ibaba ay nasa English.',
+    detailsEnOnly: '',
     openGuide: 'Buksan ang resulta',
     backLive: 'Bumalik sa live',
     saveImage: 'I-save ang litrato',

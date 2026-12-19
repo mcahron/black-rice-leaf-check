@@ -93,5 +93,82 @@ export const RECOMMENDATIONS = {
   },
 };
 
+// Filipino version of the same advice (simple farmer words). Scientific names
+// and source titles stay as written.
+export const RECOMMENDATIONS_TL = {
+  'Healthy': {
+    pathogen: 'Wala sa 11 na sakit at peste na binabantayan ng app ang nakita sa bahaging ito.',
+    symptoms: 'Berdeng dahon na walang batik, guhit, itlog ng kuhol o patay na usbong.',
+    conditions: '-',
+    management: 'Patuloy na bantayan ang palayan tuwing ilang araw. Isang bahagi lang ang sinuri, kaya tingnan din ang ibang dahon at tanim.',
+  },
+  'Bacterial Leaf Blight': {
+    pathogen: 'Bacteria na Xanthomonas oryzae pv. oryzae.',
+    symptoms: 'Mukhang basa hanggang dilaw na guhit mula sa dulo o gilid ng dahon. Pumuputi ito na parang dayami at kulot ang gilid.',
+    conditions: 'Malakas na hangin at ulan, baha, maalinsangang panahon at sobrang abono (nitrogen).',
+    management: 'Magtanim ng resistant na variety at gumamit ng binhi mula sa malusog na tanim. Panatilihing 2–3 cm ang tubig at iwasan ang baha. Tamang dami ng abono, huwag sugatan ang tanim, regular na magdamo, at patuyuin ang palayan pagkaani.',
+  },
+  'Sheath Blight': {
+    pathogen: 'Fungus na Rhizoctonia solani.',
+    symptoms: 'Habilog na abuhing-berdeng batik sa balat ng tangkay malapit sa tubig. Lumalaki ito at pumuputi na may kayumangging gilid.',
+    conditions: 'Siksik na tanim, maalinsangang panahon at sobrang abono (nitrogen).',
+    management: 'Tamang dami ng binhi at mas maluwag na pagitan ng tanim. Tamang abono (gamitin ang Leaf Color Chart). Patuyuin ang palayan nang ilang araw sa kasagsagan ng pagsuloy. Araruhin ang pinaggapasan at damo pagkaani. Gumamit lang ng rekomendadong fungicide kung kailangan.',
+  },
+  'Leaf Blast': {
+    pathogen: 'Fungus na Pyricularia oryzae (Magnaporthe oryzae).',
+    symptoms: 'Hugis-mata o hugis-diyamanteng batik na abuhin ang gitna at kayumanggi ang gilid.',
+    conditions: 'Matagal na basa o hamog sa dahon, malamig na gabi, siksik na tanim at sobrang abono (nitrogen).',
+    management: 'Magtanim ng resistant na variety at huwag magsiksik ng tanim. Tamang abono, maayos na patubig, at sirain ang natirang tanim na may sakit. Gumamit lang ng rekomendadong fungicide kung kailangan.',
+  },
+  'Leaf Scald': {
+    pathogen: 'Fungus na Microdochium oryzae (Monographella albescens).',
+    symptoms: 'Sugat mula sa dulo o gilid ng dahon na may salit-salit na mapusyaw at maitim na kayumangging guhit.',
+    conditions: 'Maulang panahon, siksik na dahon at sobrang abono (nitrogen).',
+    management: 'Maglagay lang ng urea ayon sa rekomendadong dami (Leaf Color Chart). Sa susunod na tanim: gumamit ng certified na binhi na walang sakit, linisin ang damo, at huwag ibalik sa palayan ang dayaming may sakit.',
+  },
+  'Brown Spot': {
+    pathogen: 'Fungus na Bipolaris oryzae (Cochliobolus miyabeanus).',
+    symptoms: 'Habilog na kayumangging batik na abuhin o mapusyaw ang gitna, madalas may dilaw na paligid.',
+    conditions: 'Mahina o kulang sa sustansya na lupa, at kakulangan sa tubig.',
+    management: 'Maglagay ng urea ayon sa rekomendadong dami at linisin ang damo. Sa susunod na tanim: dagdagan ng organikong pataba, gumamit ng certified na binhi (o binhing binabad sa mainit na tubig), magpalit ng pananim, at huwag ibalik ang dayaming may sakit.',
+  },
+  'Tungro': {
+    pathogen: 'Virus ng tungro na dala ng green leafhopper (berdeng ngusong-kabayo).',
+    symptoms: 'Naninilaw hanggang kulay-dalandan na dahon simula sa dulo, bansot na tanim at kaunting suloy.',
+    conditions: 'Maraming green leafhopper, may sakit na tanim sa paligid, at hindi sabay-sabay na pagtatanim.',
+    management: 'Magtanim ng resistant na variety at magpalit ng variety bawat panahon. Magtanim nang sabay-sabay sa kapitbahay at ipahinga ang apektadong lugar nang isang buwan. Bantayan ang maagang palatandaan, at araruhin ang palayang malubha ang tama.',
+  },
+  'Rice Hispa': {
+    pathogen: 'Pesteng insekto: salagubang na rice hispa (Dicladispa armigera).',
+    symptoms: 'Puting guhit kung saan kinakayod ng salagubang ang dahon, at puting mantsa dahil sa uod na kumakain sa loob ng dahon.',
+    conditions: 'Sobrang abono (nitrogen) at siksik na batang tanim.',
+    management: 'Huwag sobrahan ang abono, at huwag nang mag-abono ng nitrogen kung marami ang hispa. Hulihin ang salagubang gamit ang sweep net at patayin. Gumamit lang ng insecticide kung 2 o higit pa ang salagubang bawat puno.',
+  },
+  'Bacterial Leaf Streak': {
+    pathogen: 'Bacteria na Xanthomonas oryzae pv. oryzicola.',
+    symptoms: 'Makitid na maitim-berde hanggang naaaninag na guhit sa pagitan ng ugat ng dahon. Nagiging dilaw-dalandan hanggang kayumanggi ito.',
+    conditions: 'Mainit at maalinsangang panahon na may hangin at ulan, at mga dahong may sugat.',
+    management: 'Magtanim ng resistant na variety at gumamit ng binhing binabad sa mainit na tubig. Tamang abono at pagitan ng tanim, maayos na padaluyan ng tubig sa punlaan, at huwag putulan ang punla sa paglilipat-tanim. Pagkaani: sirain ang dayami, muling sumibol na tanim at ligaw na punla.',
+  },
+  'Narrow Brown Spot': {
+    pathogen: 'Fungus na Cercospora janseana.',
+    symptoms: 'Maikli at makitid na kayumangging guhit na sumusunod sa ugat ng dahon.',
+    conditions: 'Huling yugto ng tanim at mainit, maalinsangang panahon; mas malala sa variety na madaling tamaan.',
+    management: 'Magtanim ng resistant na variety at gumamit ng balanseng abono. Bihirang kailangan ang fungicide para sa batik sa dahon lang; magtanong muna sa agriculture office bago mag-spray.',
+  },
+  'Golden Apple Snail': {
+    pathogen: 'Peste: golden kuhol (Pomacea canaliculata). Ang nakita ng app ay ang pink na itlog nito.',
+    symptoms: 'Pink na kumpol ng itlog sa tangkay, tulos o pilapil; nawawala o putol na batang punla.',
+    conditions: 'Binahang palayan, lalo na sa mga unang linggo pagkatapos maglipat-tanim.',
+    management: 'Bantayan ang batang palay sa mga unang araw pagkatapos maglipat-tanim. Pulutin ang kuhol at tanggalin at durugin ang mga itlog. Maglagay ng tulos para doon mangitlog ang kuhol, at screen sa daanan ng tubig. Puwedeng pakawalan ang mga pato sa palayan. Ang dahon ng gugo, sambong o kalamansi sa maliit na kanal ay nakakaakit ng kuhol para madaling pulutin.',
+  },
+  'Stem Borer Damage': {
+    pathogen: 'Pesteng insekto: dilaw at puting stem borer o uod sa tangkay (Scirpophaga spp.).',
+    symptoms: 'Patay at tuyong gitnang usbong sa batang tanim (deadheart), o puti at walang lamang uhay sa pag-uuhay (whitehead).',
+    conditions: 'Tuloy-tuloy na pagtatanim na walang pahinga, at natirang pinaggapasan mula sa nakaraang tanim.',
+    management: 'Magtanim nang sabay-sabay sa kapitbahay pagkatapos ipahinga ang lupa, at gumamit ng resistant na variety. Huwag mag-spray ng insecticide sa unang 40 araw; gumagawa pa ng bagong suloy ang tanim. Hindi na kailangan ng insecticide kapag may whitehead na. Araruhin agad ang lupa pagkaani para mamatay ang mga uod.',
+  },
+};
+
 export const UNCERTAIN_EXPLANATION = 'The model score was below the validated threshold, or the image did not meet the quality rules. The plant may also show a condition outside the twelve supported categories. This app cannot identify unknown diseases or pests.';
 export const SCORE_NOTE = 'The percentage is the model\u2019s score for this class. It is not disease severity and not a confirmed diagnosis.';

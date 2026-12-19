@@ -2,7 +2,7 @@ import { APP_VERSION, DEFAULT_LIVE_INTERVAL_MS, STALL_MS, UNCERTAIN_MESSAGE, INP
 import { Camera, grabFromFile } from './camera.js';
 import { prepareInput, qualityIssue, decide } from './preprocess.js';
 import { loadEngine } from './engine.js';
-import { RECOMMENDATIONS, RECOMMENDATIONS_STATUS, SCORE_NOTE } from './recommendations.js';
+import { RECOMMENDATIONS, RECOMMENDATIONS_TL, RECOMMENDATIONS_STATUS, SCORE_NOTE } from './recommendations.js';
 import { UI, SIMPLE } from './simple_text.js';
 import { lang, setLang, t, tIssue } from './i18n.js';
 import * as store from './store.js';
@@ -340,7 +340,8 @@ function resultBlock(entry, heading) {
   const { r, model } = entry;
   const ui = UI[lang];
   const v = verdict(r);
-  const rec = RECOMMENDATIONS[r.className];
+  const en = RECOMMENDATIONS[r.className];
+  const rec = en && lang === 'tl' && RECOMMENDATIONS_TL[r.className] ? { ...en, ...RECOMMENDATIONS_TL[r.className] } : en;
   const ranked = r.scores.map((x, i) => [i, x]).sort((a, b) => b[1] - a[1]);
   const thr = model.threshold === null || model.threshold === undefined ? 'none validated yet' : model.threshold;
   const pctTop = Math.round(r.top * 100);
