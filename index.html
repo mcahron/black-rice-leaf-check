@@ -74,16 +74,80 @@
 
   <!-- Menu -->
   <section id="menuSheet" class="sheet" hidden role="dialog" aria-label="Menu">
+    <div class="sheet-card menu-card">
+      <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
+      <div class="menu-head">
+        <img src="icons/icon-192.png" alt="" width="44" height="44">
+        <div><h2>Black Rice Leaf Check</h2><span class="muted tiny" id="menuVersion"></span></div>
+      </div>
+
+      <h3 class="menu-h" data-i18n="mGeneral"></h3>
+      <div class="menu-group">
+        <div class="menu-item static">
+          <span class="mi-ico" aria-hidden="true">&#127760;</span>
+          <span class="mi-text"><span class="mi-title" data-i18n="mLang"></span><span class="mi-sub" data-i18n="mLangSub"></span></span>
+          <div class="seg lang card-lang" role="group" aria-label="Wika / Language">
+            <button type="button" data-lang="tl">FIL</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+        </div>
+        <button type="button" class="menu-item" data-open="guideSheet">
+          <span class="mi-ico" aria-hidden="true">&#128214;</span>
+          <span class="mi-text"><span class="mi-title" data-i18n="mGuide"></span><span class="mi-sub" data-i18n="mGuideSub"></span></span>
+          <span class="mi-go" aria-hidden="true">&#8250;</span></button>
+        <button type="button" class="menu-item" data-open="pestsSheet">
+          <span class="mi-ico" aria-hidden="true">&#127806;</span>
+          <span class="mi-text"><span class="mi-title" data-i18n="mPests"></span><span class="mi-sub" data-i18n="mPestsSub"></span></span>
+          <span class="mi-go" aria-hidden="true">&#8250;</span></button>
+        <button type="button" class="menu-item" data-open="installSheet" id="installItem">
+          <span class="mi-ico" aria-hidden="true">&#128242;</span>
+          <span class="mi-text"><span class="mi-title" data-i18n="mInstall"></span><span class="mi-sub" data-i18n="mInstallSub"></span></span>
+          <span class="mi-go" aria-hidden="true">&#8250;</span></button>
+      </div>
+
+      <h3 class="menu-h" data-i18n="mResearch"></h3>
+      <div class="menu-group research">
+        <button type="button" class="menu-item" id="menuModel">
+          <span class="mi-ico" aria-hidden="true">&#129302;</span>
+          <span class="mi-text"><span class="mi-title" data-i18n="mModel"></span><span class="mi-sub" data-i18n="mModelSub"></span></span>
+          <span class="mi-go" aria-hidden="true">&#8250;</span></button>
+        <button type="button" class="menu-item" data-open="logSheet">
+          <span class="mi-ico" aria-hidden="true">&#128203;</span>
+          <span class="mi-text"><span class="mi-title" data-i18n="mLog"></span><span class="mi-sub" data-i18n="mLogSub"></span></span>
+          <span class="mi-go" aria-hidden="true">&#8250;</span></button>
+        <button type="button" class="menu-item" data-open="settingsSheet">
+          <span class="mi-ico" aria-hidden="true">&#9881;&#65039;</span>
+          <span class="mi-text"><span class="mi-title" data-i18n="mSettings"></span><span class="mi-sub" data-i18n="mSettingsSub"></span></span>
+          <span class="mi-go" aria-hidden="true">&#8250;</span></button>
+      </div>
+
+      <h3 class="menu-h" data-i18n="mAboutH"></h3>
+      <div class="menu-group">
+        <p class="menu-offline" id="menuOffline"></p>
+        <button type="button" class="menu-item" data-open="aboutSheet">
+          <span class="mi-ico" aria-hidden="true">&#8505;&#65039;</span>
+          <span class="mi-text"><span class="mi-title" data-i18n="mAbout"></span><span class="mi-sub" data-i18n="mAboutSub"></span></span>
+          <span class="mi-go" aria-hidden="true">&#8250;</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- How to use -->
+  <section id="guideSheet" class="sheet" hidden role="dialog" aria-label="How to use">
     <div class="sheet-card">
       <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
-      <h2>Menu</h2>
-      <div class="list">
-        <button type="button" class="list-item" id="langItem">Language</button>
-        <button type="button" class="list-item" data-open="logSheet">Research log and export</button>
-        <button type="button" class="list-item" data-open="settingsSheet">Test settings</button>
-        <button type="button" class="list-item" id="installItem" data-open="installSheet">Install on this phone</button>
-        <button type="button" class="list-item" data-open="aboutSheet">About and limitations</button>
-      </div>
+      <h2 data-i18n="mGuide"></h2>
+      <ol class="how" id="guideList"></ol>
+    </div>
+  </section>
+
+  <!-- Diseases and pests -->
+  <section id="pestsSheet" class="sheet" hidden role="dialog" aria-label="Diseases and pests">
+    <div class="sheet-card">
+      <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
+      <h2 data-i18n="mPests"></h2>
+      <p class="muted" data-i18n="pestsHint"></p>
+      <div class="pest-list" id="pestList"></div>
     </div>
   </section>
 
@@ -91,7 +155,7 @@
   <section id="logSheet" class="sheet" hidden role="dialog" aria-label="Research log">
     <div class="sheet-card">
       <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
-      <h2>Research log</h2>
+      <h2 data-i18n="mLog">Research log</h2>
       <p id="logSummary" class="muted"></p>
       <div class="btn-row">
         <button type="button" class="btn" id="exportCsvBtn">Export CSV</button>
@@ -107,7 +171,7 @@
   <section id="settingsSheet" class="sheet" hidden role="dialog" aria-label="Test settings">
     <div class="sheet-card">
       <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
-      <h2>Test settings</h2>
+      <h2 data-i18n="mSettings">Test settings</h2>
       <label class="field">Test phone ID <input id="setDevice" type="text" placeholder="e.g. Phone A, Redmi Note 12, Android 14"></label>
       <label class="field">Tester <input id="setTester" type="text" placeholder="Initials"></label>
       <label class="field">Session or condition note <input id="setSession" type="text" placeholder="e.g. Layug visit 1, overcast"></label>
@@ -121,7 +185,7 @@
   <section id="installSheet" class="sheet" hidden role="dialog" aria-label="Install">
     <div class="sheet-card">
       <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
-      <h2>Install on this phone</h2>
+      <h2 data-i18n="mInstall">Install on this phone</h2>
       <div id="installBody"></div>
     </div>
   </section>
@@ -130,7 +194,7 @@
   <section id="aboutSheet" class="sheet" hidden role="dialog" aria-label="About">
     <div class="sheet-card">
       <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
-      <h2>About</h2>
+      <h2 data-i18n="mAbout">About</h2>
       <div id="aboutBody"></div>
     </div>
   </section>

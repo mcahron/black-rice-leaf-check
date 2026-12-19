@@ -532,7 +532,36 @@ els.fileInput.addEventListener('change', async () => {
   captureAndClassify('file', f);
 });
 $('logBtn').addEventListener('click', () => { onOpen('logSheet'); openSheet('logSheet'); });
-$('menuBtn').addEventListener('click', () => openSheet('menuSheet'));
+$('menuBtn').addEventListener('click', () => { renderMenu(); openSheet('menuSheet'); });
+$('menuModel').addEventListener('click', () => { closeSheet('menuSheet'); renderModelList(); openSheet('modelSheet'); });
+
+async function offlineReady() {
+  try {
+    if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
+    const c = await caches.open((await caches.keys()).find(k => k.startsWith('brl-')) || 'none');
+    const m = state.model ? await c.match(new URL(state.model.file, location.href).href, { ignoreSearch: true }) : null;
+    return !!(await c.match('./index.html', { ignoreSearch: true })) && (!state.model || !!m);
+  } catch { return false; }
+}
+async function renderMenu() {
+  $('menuVersion').textContent = `v${APP_VERSION}`;
+  const ready = await offlineReady();
+  $('menuOffline').textContent = ready ? t('offReady') : t('offNot');
+  $('menuOffline').classList.toggle('warn', !ready);
+}
+function renderGuide() {
+  $('guideList').innerHTML = t('howSteps').map(([ico, txt], i) =>
+    `<li><span class="how-ico" aria-hidden="true">${ico}</span><span class="how-n">${i + 1}</span><span>${esc(txt)}</span></li>`).join('');
+}
+function renderPests() {
+  $('pestList').innerHTML = state.cfg.classOrder.map(cls => {
+    const s = SIMPLE[cls]; if (!s) return '';
+    const x = s[lang] || s.en;
+    return `<details class="pest lvl-bar-${s.level}"><summary><span class="p-ico" aria-hidden="true">${s.icon}</span>
+      <span class="p-text"><b>${esc(x.name)}</b><span>${esc(x.short)}</span></span></summary>
+      <ol class="p-steps">${x.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ol></details>`;
+  }).join('');
+}
 
 // ---------- sheets content ----------
 async function onOpen(id) {
@@ -540,6 +569,8 @@ async function onOpen(id) {
   if (id === 'settingsSheet') fillSettings();
   if (id === 'installSheet') renderInstall();
   if (id === 'aboutSheet') renderAbout();
+  if (id === 'guideSheet') renderGuide();
+  if (id === 'pestsSheet') renderPests();
 }
 
 async function renderLog() {
@@ -586,12 +617,10 @@ $('setLogFrames').addEventListener('change', e => { settings.logLiveFrames = e.t
 
 function renderInstall() {
   let html;
-  if (isStandalone()) html = '<p>The app is already installed and running from the home screen.</p>';
-  else if (state.installPrompt) html = '<p>Install the app so it opens full screen from its own icon and works offline.</p><button type="button" class="btn" id="doInstallBtn">Install app</button>';
-  else if (isIOS()) html = `<ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li>
-      <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open the app once from the new icon while online so everything is saved for offline use.</li></ol>`;
-  else html = `<ol><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>\u22ee</b> menu.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li>
-      <li>Open the app once from the new icon while online so everything is saved for offline use.</li></ol>`;
+  const ol = arr => `<ol class="how-plain">${arr.map(s => `<li>${s}</li>`).join('')}</ol>`;
+  if (isStandalone()) html = `<p>\u2714 ${esc(t('installed'))}</p>`;
+  else if (state.installPrompt) html = `<p>${esc(t('installNow'))}</p><button type="button" class="btn big" id="doInstallBtn">${esc(t('installBtn'))}</button>`;
+  else html = ol(t(isIOS() ? 'iosSteps' : 'androidSteps'));
   $('installBody').innerHTML = html;
   const b = $('doInstallBtn');
   if (b) b.addEventListener('click', async () => {
@@ -606,26 +635,28 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); state.
 
 function renderAbout() {
   const placeholder = state.cfg.models.some(m => m.format === 'placeholder');
+  const names = state.cfg.classOrder.map(c => (SIMPLE[c] ? `${SIMPLE[c].icon} ${(SIMPLE[c][lang] || SIMPLE[c].en).name}` : c));
   $('aboutBody').innerHTML = `
     ${placeholder ? '<div class="note"><b>Placeholder models.</b> The current models give fake scores so the app can be tested before training. Do not use their results.</div>' : ''}
-    <p>Classifies one selected leaf or plant area into ${state.cfg.classOrder.length} categories: ${state.cfg.classOrder.map(esc).join(', ')}.</p>
-    <p class="muted">The square is a positioning guide only. The app does not find lesions, measure severity or classify mixed infections.
-      ${esc(SCORE_NOTE)}</p>
-    <p class="muted">Advice is general guidance written from PhilRice, the Rice Research and Development Institute (Sri Lanka), the TNAU Agritech Portal and University of Arkansas Extension. ${esc(RECOMMENDATIONS_STATUS)}</p>
-    <p class="muted">App ${APP_VERSION} \u00b7 LiteRT.js ${LITERT_VERSION} \u00b7 input ${INPUT_SIZE}\u00d7${INPUT_SIZE} \u00b7 ${navigator.onLine ? 'online' : 'offline'} \u00b7 ${isStandalone() ? 'installed' : 'in browser'}</p>`;
+    <p>${esc(t('aboutWhat'))}</p>
+    <p class="about-classes">${names.map(n => `<span>${esc(n)}</span>`).join('')}</p>
+    <p class="muted">${esc(t('aboutLimit'))}</p>
+    <p class="muted">${esc(t('aboutSources'))}</p>
+    <div class="rec-note">${esc(UI[lang].note)}</div>
+    <p class="muted tiny">App ${APP_VERSION} \u00b7 LiteRT.js ${LITERT_VERSION} \u00b7 input ${INPUT_SIZE}\u00d7${INPUT_SIZE} \u00b7 ${navigator.onLine ? 'online' : 'offline'} \u00b7 ${isStandalone() ? 'installed' : 'in browser'}<br>${esc(SCORE_NOTE)}</p>`;
 }
-
 // ---------- language ----------
 function applyLang() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
-  $('langItem').textContent = t('langItem');
   refreshLogCount();
   if (!els.camMsg.hidden && state.camErr) els.camMsgText.textContent = camErrorText(state.camErr);
   if (state.current && !$('resultSheet').hidden) renderResult();
   if (state.lastLive && !els.liveResult.hidden && state.live) renderLiveResult(state.lastLive.r);
   if (state.model && state.engine) showModelChip(state.model);
   if (!$('modelSheet').hidden) renderModelList();
+  if (!$('menuSheet').hidden) renderMenu();
+  for (const [id, fn] of [['guideSheet', renderGuide], ['pestsSheet', renderPests], ['installSheet', renderInstall], ['aboutSheet', renderAbout]]) if (!$(id).hidden) fn();
 }
 function changeLang(l) {
   if (l === lang) return;
@@ -633,7 +664,6 @@ function changeLang(l) {
   applyLang();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) changeLang(b.dataset.lang); });
-$('langItem').addEventListener('click', () => { changeLang(lang === 'tl' ? 'en' : 'tl'); closeSheet('menuSheet'); });
 
 // ---------- startup ----------
 async function main() {
