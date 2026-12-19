@@ -1,7 +1,7 @@
 ﻿// Fixed application settings. Values marked GUESS must be finalized during
 // feasibility checks and then held constant for the paired phone tests.
 
-export const APP_VERSION = '0.3.4';
+export const APP_VERSION = '0.3.5';
 
 // LiteRT.js (Google's LiteRT runtime for the web). Pinned version.
 // Docs: https://developers.google.com/edge/litert/web/get_started
@@ -29,5 +29,6 @@ export const QUALITY_LIMITS = {
   minSharpness: 12, // lower than this: "too blurry"
 };
 
-// Exact wording from Chapter 3.
-export const UNCERTAIN_MESSAGE = 'Uncertain result\u2014retake or seek agricultural verification.';
+// Shown when the score is below the threshold or the image fails the quality
+// rules. Chapter 3 will be updated later to match this wording.
+export const UNCERTAIN_MESSAGE = 'Uncertain result\u2014retake the photo or ask your local agriculture office.';
