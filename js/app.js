@@ -52,7 +52,7 @@ function baseRecord(type, extra = {}) {
 
 async function log(rec) {
   try { await store.addRecord(rec); refreshLogCount(); }
-  catch (e) { console.error('log failed', e); toast('Could not save research record: ' + e.message); }
+  catch (e) { console.error('log failed', e); toast(t('recSaveFailed') + e.message); }
   return rec;
 }
 
@@ -161,7 +161,7 @@ async function selectModel(id, reason) {
   } catch (e) {
     console.error(e);
     showModelChip(target, t('loadFailed'));
-    toast('Model could not be loaded: ' + e.message, 5000);
+    toast(t('modelLoadFailed') + e.message, 5000);
     log(baseRecord(reason === 'switch' ? 'model_switch' : 'model_load', { success: false, error: e.message, details: { from, to: target.id } }));
     state.engine = null;
     return { ok: false, ms: performance.now() - t0, error: e };
@@ -280,7 +280,7 @@ async function runPaired() {
   const m = state.model;
   const partner = state.cfg.models.find(x => x.id !== m.id && x.condition !== m.condition && x.format === m.format && x.seed === m.seed)
     || state.cfg.models.find(x => x.id !== m.id && x.condition !== m.condition);
-  if (!partner) { toast('No paired model is configured.'); return; }
+  if (!partner) { toast(t('noPartner')); return; }
   state.busy = true;
   try {
     const sw = await selectModel(partner.id, 'switch');
@@ -295,7 +295,7 @@ async function runPaired() {
     rec.endToEndMs = Number((performance.now() - tAccept).toFixed(2));
     await log(rec);
   } catch (e) {
-    toast('Paired run failed: ' + e.message, 4500);
+    toast(t('pairedFailed') + e.message, 4500);
     log(baseRecord('paired', { success: false, error: e.message, inputId: cur.inputId }));
   } finally {
     state.busy = false;
@@ -436,7 +436,7 @@ function renderLiveStats() {
   const secs = (performance.now() - L.t0) / 1000;
   const fps = L.completed / Math.max(secs, 0.001);
   els.liveStats.hidden = false;
-  els.liveStats.textContent = `${L.completed} done \u00b7 ${fps.toFixed(2)}/s \u00b7 last ${L.lastE2E ? L.lastE2E.toFixed(0) : '-'} ms`;
+  els.liveStats.textContent = `\u26A1 ${fps.toFixed(1)}/s \u00b7 ${L.lastE2E ? L.lastE2E.toFixed(0) : '-'} ms`;
 }
 
 async function liveTick() {
@@ -607,16 +607,68 @@ async function onOpen(id) {
   if (id === 'pestsSheet') renderPests();
 }
 
+const CHECK_TYPES = new Set(['capture', 'file', 'paired', 'live_frame']);
+const timeText = iso => { try { return new Date(iso).toLocaleTimeString(lang === 'tl' ? 'fil-PH' : 'en-US', { hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
+const dayText = iso => { try { return new Date(iso).toLocaleDateString(lang === 'tl' ? 'fil-PH' : 'en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
+function confWord(r) {
+  if (r.status === 'accepted') return (r.topScore ?? 0) >= 0.85 ? UI[lang].sure : UI[lang].fairlySure;
+  if (r.status === 'uncertain') return UI[lang].notSure;
+  if (r.status === 'unusable') return t('confBlurry');
+  return t('failedCheck');
+}
+function srcLabel(r) {
+  if (r.type === 'file') return ['\uD83D\uDDBC\uFE0F', t('srcFile')];
+  if (r.type === 'paired') return ['\uD83D\uDD01', t('srcPaired')];
+  if (r.type === 'live_frame' || r.mode === 'live') return ['\uD83C\uDFA5', t('srcLive')];
+  return ['\uD83D\uDCF7', t('srcCapture')];
+}
+const EVENT_LABELS = { export: ['\u2B07\uFE0F', 'evExport'], app_start: ['\u25B6\uFE0F', 'evStart'], model_switch: ['\uD83D\uDD04', 'evModel'],
+  model_load: ['\uD83D\uDCE6', 'evModelLoad'], mode_switch: ['\uD83D\uDD00', 'evMode'], camera_error: ['\u26A0\uFE0F', 'evCamErr'],
+  permission_recovery: ['\uD83D\uDCF7', 'evCamOk'], live_session: ['\uD83C\uDFA5', 'evLiveSession'] };
+const thumbUrls = [];
+
 async function renderLog() {
   const recs = await store.allRecords();
-  const byType = recs.reduce((a, r) => { a[r.type] = (a[r.type] || 0) + 1; return a; }, {});
-  $('logSummary').textContent = recs.length
-    ? `${recs.length} records: ` + Object.entries(byType).map(([k, v]) => `${k} ${v}`).join(', ')
-    : 'No records yet.';
-  $('logList').innerHTML = recs.slice(-30).reverse().map(r => `
-    <div class="log-row"><span>${esc(r.type)} \u00b7 ${esc(r.modelId || '-')}<br><code>${esc(r.id)}</code></span>
-    <span>${r.status ? esc(r.status) : (r.success === false ? 'failed' : 'ok')}${r.predictedClass ? '<br>' + esc(r.predictedClass) : ''}</span></div>`).join('');
+  const checks = recs.filter(r => CHECK_TYPES.has(r.type) && r.success !== false && r.type !== 'live_frame');
+  const sure = checks.filter(r => r.status === 'accepted').length;
+  $('logStats').innerHTML = [['\uD83D\uDCF7', checks.length, 'statChecked'], ['\u2705', sure, 'statSure'], ['\u2753', checks.length - sure, 'statNotSure']]
+    .map(([i, n, k]) => `<div class="stat"><span class="st-ico" aria-hidden="true">${i}</span><b>${n}</b><span>${esc(t(k))}</span></div>`).join('');
+  thumbUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
+  const showEv = $('showEvents').checked;
+  const list = recs.filter(r => (CHECK_TYPES.has(r.type) ? true : showEv)).slice(-30).reverse();
+  if (!list.length) { $('logList').innerHTML = `<p class="empty">\uD83C\uDF31 ${esc(t(showEv ? 'emptyEvents' : 'emptyLog'))}</p>`; return; }
+  $('logList').innerHTML = list.map(r => {
+    const when = `${dayText(r.timestamp)} \u00b7 ${timeText(r.timestamp)}`;
+    const tech = `<div class="lc-tech"><code>${esc(r.id)}</code><br>${esc(r.type)} \u00b7 ${esc(r.modelId || '-')} \u00b7 ${esc(r.status || (r.success === false ? 'failed' : 'ok'))}${r.error ? '<br>' + esc(r.error) : ''}</div>`;
+    if (CHECK_TYPES.has(r.type)) {
+      const s = r.predictedClass && SIMPLE[r.predictedClass];
+      const ok = r.status === 'accepted' && s;
+      const ico = r.success === false ? '\u26A0\uFE0F' : ok ? s.icon : r.status === 'unusable' ? '\uD83D\uDCF7' : '\u2753';
+      const name = r.success === false ? t('failedCheck') : ok ? (s[lang] || s.en).name : r.status === 'unusable' ? UI[lang].unusableTitle : UI[lang].uncertainTitle;
+      const [sIco, sTxt] = srcLabel(r);
+      const m = state.cfg.models.find(x => x.id === r.modelId);
+      const lvl = r.success === false ? 'warn' : ok ? s.level : 'unknown';
+      return `<details class="log-card lvl-bar-${lvl}"><summary>
+        <span class="lc-thumb" data-img="${esc(r.inputId || '')}"><span aria-hidden="true">${ico}</span></span>
+        <span class="lc-main"><b>${esc(name)}</b>
+          <span class="lc-sub">${esc(confWord(r))} \u00b7 ${esc(when)}</span>
+          <span class="lc-tags"><span class="tag">${sIco} ${esc(sTxt)}</span>${m ? `<span class="tag">${modelIcon(m)} ${esc(t(isFineTuned(m) ? 'ftShort' : 'baseShort'))}</span>` : ''}</span>
+        </span></summary>${tech}</details>`;
+    }
+    const [eIco, eKey] = EVENT_LABELS[r.type] || ['\u2139\uFE0F', 'evOther'];
+    return `<details class="log-card event"><summary><span class="lc-ev" aria-hidden="true">${eIco}</span>
+      <span class="lc-main"><b>${esc(t(eKey))}</b><span class="lc-sub">${esc(when)} \u00b7 ${esc(t(r.success === false ? 'failWord' : 'okWord'))}</span></span></summary>${tech}</details>`;
+  }).join('');
+  for (const el of $('logList').querySelectorAll('.lc-thumb[data-img]')) {
+    const id = el.dataset.img; if (!id) continue;
+    store.getInput(id).then(blob => {
+      if (!blob) return;
+      const u = URL.createObjectURL(blob); thumbUrls.push(u);
+      el.insertAdjacentHTML('afterbegin', `<img src="${u}" alt="">`); el.classList.add('has-img');
+    }).catch(() => {});
+  }
 }
+$('showEvents').addEventListener('change', renderLog);
 
 function exportMeta() {
   return { exportedAt: new Date().toISOString(), appVersion: APP_VERSION, litertVersion: LITERT_VERSION, inputSize: INPUT_SIZE,
@@ -629,15 +681,17 @@ $('exportCsvBtn').addEventListener('click', async () => {
   const recs = await store.allRecords();
   await store.saveFile(`trial-log-${stamp()}.csv`, 'text/csv', store.toCSV(recs, state.cfg.classOrder));
   log(baseRecord('export', { success: true, details: { format: 'csv', records: recs.length } }));
+  toast(t('exported'));
 });
 $('exportJsonBtn').addEventListener('click', async () => {
   const recs = await store.allRecords();
   await store.saveFile(`trial-log-${stamp()}.json`, 'application/json', await store.toJSON(recs, exportMeta()));
   log(baseRecord('export', { success: true, details: { format: 'json', records: recs.length } }));
+  toast(t('exported'));
 });
 $('clearLogBtn').addEventListener('click', async () => {
-  if (!confirm('Delete all research records and saved images on this phone? Export first if you need them. This cannot be undone.')) return;
-  await store.clearAll(); await renderLog(); refreshLogCount(); toast('Log cleared');
+  if (!confirm(t('clearConfirm'))) return;
+  await store.clearAll(); await renderLog(); refreshLogCount(); toast(t('cleared'));
 });
 
 function fillSettings() {
@@ -674,7 +728,7 @@ function renderInstall() {
     state.installPrompt.prompt();
     const choice = await state.installPrompt.userChoice;
     state.installPrompt = null;
-    toast(choice.outcome === 'accepted' ? 'Installing…' : 'Install cancelled');
+    toast(t(choice.outcome === 'accepted' ? 'installing' : 'installCancelled'));
     closeSheet('installSheet');
   });
 }
@@ -703,7 +757,7 @@ function applyLang() {
   if (state.model && state.engine) showModelChip(state.model);
   if (!$('modelSheet').hidden) renderModelList();
   if (!$('menuSheet').hidden) renderMenu();
-  for (const [id, fn] of [['guideSheet', renderGuide], ['pestsSheet', renderPests], ['installSheet', renderInstall], ['aboutSheet', renderAbout]]) if (!$(id).hidden) fn();
+  for (const [id, fn] of [['logSheet', renderLog], ['guideSheet', renderGuide], ['pestsSheet', renderPests], ['installSheet', renderInstall], ['aboutSheet', renderAbout]]) if (!$(id).hidden) fn();
 }
 function changeLang(l) {
   if (l === lang) return;
@@ -734,8 +788,8 @@ async function main() {
     const res = await fetch('./models/models.json', { cache: 'no-cache' });
     state.cfg = await res.json();
   } catch (e) {
-    els.modelName.textContent = 'Model list missing';
-    toast('Could not read models/models.json: ' + e.message, 6000);
+    els.modelName.textContent = '\u26A0\uFE0F';
+    toast(t('modelsMissing'), 6000); console.error('models.json', e);
     log(baseRecord('app_start', { success: false, error: 'models.json: ' + e.message }));
     return;
   }

@@ -155,18 +155,25 @@
   <section id="logSheet" class="sheet" hidden role="dialog" aria-label="Research log">
     <div class="sheet-card">
       <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
-      <h2 data-i18n="mLog">Research log</h2>
-      <p id="logSummary" class="muted"></p>
-      <div class="btn-row">
-        <button type="button" class="btn" id="exportCsvBtn">Export CSV</button>
-        <button type="button" class="btn" id="exportJsonBtn">Export JSON + images</button>
+      <h2 data-i18n="logTitle">Talaan</h2>
+      <div class="stat-row" id="logStats"></div>
+      <div class="export-cards">
+        <button type="button" class="export-card" id="exportCsvBtn">
+          <span class="ec-ico" aria-hidden="true">&#128202;</span>
+          <span class="mi-text"><span class="mi-title" data-i18n="expCsv"></span><span class="mi-sub" data-i18n="expCsvSub"></span></span></button>
+        <button type="button" class="export-card" id="exportJsonBtn">
+          <span class="ec-ico" aria-hidden="true">&#128450;&#65039;</span>
+          <span class="mi-text"><span class="mi-title" data-i18n="expJson"></span><span class="mi-sub" data-i18n="expJsonSub"></span></span></button>
       </div>
-      <h3>Recent records</h3>
-      <div id="logList" class="log-list"></div>
-      <button type="button" class="btn danger" id="clearLogBtn">Clear log</button>
+      <p class="tip" data-i18n="expTip"></p>
+      <div class="log-head">
+        <h3 data-i18n="recentTitle">Mga huling sinuri</h3>
+        <label class="mini-toggle"><input type="checkbox" id="showEvents"> <span data-i18n="showEvents"></span></label>
+      </div>
+      <div id="logList" class="log-cards"></div>
+      <button type="button" class="btn danger wide" id="clearLogBtn" data-i18n="clearLog">Burahin ang lahat</button>
     </div>
   </section>
-
   <!-- Settings -->
   <section id="settingsSheet" class="sheet" hidden role="dialog" aria-label="Test settings">
     <div class="sheet-card">

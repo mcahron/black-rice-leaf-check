@@ -256,3 +256,42 @@ details.research summary { cursor: pointer; }
 .field-help { display: block; font-size: 12.5px; color: var(--muted); margin-top: 4px; font-weight: 400; }
 .check > span { display: flex; flex-direction: column; }
 .set-saved { position: sticky; bottom: 0; margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: #e3f4e7; color: #1f6b35; font-weight: 700; text-align: center; }
+
+/* v0.5.0 Talaan */
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.stat b { font-size: 22px; line-height: 1.1; }
+.stat span:last-child { font-size: 12px; color: var(--muted); line-height: 1.2; }
+.st-ico { font-size: 18px; }
+.export-cards { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.export-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 2px solid var(--accent); background: #f1f8f2; color: var(--ink); border-radius: 16px; padding: 12px 14px; }
+.export-card:active { background: #e1f0e4; }
+.ec-ico { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.tip { font-size: 13px; color: #8a5a00; background: #fdf4e3; border-radius: 10px; padding: 8px 12px; margin: 10px 0 0; }
+.log-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.log-head h3 { margin: 0; }
+.mini-toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.log-cards { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; max-height: 52vh; overflow-y: auto; }
+.log-card { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--bar, #b9c4b8); border-radius: 14px; }
+.log-card.lvl-bar-ok { --bar: #3fa45b; } .log-card.lvl-bar-warn { --bar: #e0a030; } .log-card.lvl-bar-bad { --bar: #c0392b; }
+.log-card.event { border-left-color: #d5dbd3; background: #f6f8f5; }
+.log-card summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 10px; cursor: pointer; }
+.log-card summary::-webkit-details-marker { display: none; }
+.lc-thumb { position: relative; flex: none; width: 52px; height: 52px; border-radius: 10px; background: #eef3ed; display: flex; align-items: center; justify-content: center; font-size: 24px; overflow: hidden; }
+.lc-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lc-thumb.has-img > span { position: absolute; right: -2px; bottom: -2px; font-size: 16px; background: #fff; border-radius: 8px; padding: 0 2px; }
+.lc-ev { flex: none; width: 36px; height: 36px; border-radius: 10px; background: #e9ece7; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.lc-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lc-main b { font-size: 15px; }
+.lc-sub { font-size: 13px; color: var(--muted); }
+.lc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.tag { font-size: 12px; background: #eef3ed; border-radius: 999px; padding: 2px 8px; }
+.lc-tech { font-size: 12px; color: var(--muted); padding: 0 12px 10px; word-break: break-all; }
+.empty { text-align: center; color: var(--muted); background: #fff; border: 1px dashed var(--line); border-radius: 14px; padding: 22px 14px; margin: 0; }
+.btn.wide { width: 100%; padding: 13px; border-radius: 14px; }
+/* camera message and toast */
+.cam-msg::before { content: "\1F4F7"; font-size: 44px; margin-bottom: 8px; }
+.cam-msg p { background: rgba(255, 255, 255, .06); border-radius: 14px; padding: 14px 16px; }
+.cam-msg .btn { border-radius: 999px; padding: 12px 22px; font-size: 16px; }
+.toast { border-radius: 999px !important; padding: 10px 18px !important; background: #1c4029 !important; box-shadow: 0 6px 20px rgba(0, 0, 0, .3); text-align: center; max-width: 92vw; }
+.live-stats { border-radius: 999px; padding: 4px 10px; }
