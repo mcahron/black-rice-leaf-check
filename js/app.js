@@ -6,6 +6,7 @@ import { RECOMMENDATIONS, RECOMMENDATIONS_STATUS, SCORE_NOTE } from './recommend
 import { UI, SIMPLE } from './simple_text.js';
 import { lang, setLang, t, tIssue } from './i18n.js';
 import * as store from './store.js';
+import { makeZip } from './zip.js';
 
 const $ = id => document.getElementById(id);
 const els = {
@@ -685,8 +686,44 @@ $('exportCsvBtn').addEventListener('click', async () => {
 });
 $('exportJsonBtn').addEventListener('click', async () => {
   const recs = await store.allRecords();
-  await store.saveFile(`trial-log-${stamp()}.json`, 'application/json', await store.toJSON(recs, exportMeta()));
-  log(baseRecord('export', { success: true, details: { format: 'json', records: recs.length } }));
+  const inputs = await store.allInputs();
+  // Photo file name: <inputId>_<Predicted-Class>.png, from the first (primary) check of that photo.
+  const fileFor = {};
+  for (const r of recs) {
+    if (!r.inputId || fileFor[r.inputId] || r.type === 'paired' || r.success === false) continue;
+    const cls = r.status === 'accepted' && r.predictedClass ? r.predictedClass : 'Uncertain';
+    fileFor[r.inputId] = `photos/${r.inputId}_${cls.replace(/[^A-Za-z0-9]+/g, '-')}.png`;
+  }
+  const files = [];
+  for (const i of inputs) {
+    if (!fileFor[i.id]) fileFor[i.id] = `photos/${i.id}.png`;
+    files.push({ name: fileFor[i.id], data: i.blob });
+  }
+  const data = { meta: exportMeta(), records: recs.map(r => (r.inputId ? { ...r, imageFile: fileFor[r.inputId] || null } : r)) };
+  files.push({ name: 'results.csv', data: store.toCSV(recs, state.cfg.classOrder) });
+  files.push({ name: 'data.json', data: JSON.stringify(data, null, 1) });
+  files.push({ name: 'README.txt', data: [
+    'Black Rice Leaf Check - export',
+    '',
+    'FILIPINO',
+    '- photos/      : ang mga litratong sinuri (ang parisukat sa loob ng kahon, 224x224).',
+    '                 Pangalan: <Photo ID>_<hula ng model>.png',
+    '- results.csv  : table ng lahat ng resulta. Buksan sa Excel. Pareho ng "I-export para sa Excel".',
+    '- data.json    : buong backup (lahat ng record + info ng app at phone).',
+    '                 Ang "imageFile" ng bawat record ay tumuturo sa litrato sa photos/.',
+    '',
+    'ENGLISH',
+    '- photos/      : the checked photos (the square inside the guide box, 224x224).',
+    '                 Name: <Photo ID>_<model prediction>.png',
+    '- results.csv  : table of all results. Open in Excel. Same as "Export for Excel".',
+    '- data.json    : full backup (all records + app and phone info).',
+    '                 Each record\'s "imageFile" points to its photo in photos/.',
+    '',
+    `Exported ${new Date().toISOString()} - app ${APP_VERSION} - ${recs.length} records, ${inputs.length} photos`,
+  ].join('\r\n') });
+  const zip = await makeZip(files);
+  await store.saveFile(`trial-log-${stamp()}.zip`, 'application/zip', zip);
+  log(baseRecord('export', { success: true, details: { format: 'zip', records: recs.length, photos: inputs.length } }));
   toast(t('exported'));
 });
 $('clearLogBtn').addEventListener('click', async () => {
@@ -696,7 +733,11 @@ $('clearLogBtn').addEventListener('click', async () => {
 
 function fillSettings() {
   $('setDevice').value = settings.deviceLabel; $('setTester').value = settings.tester; $('setSession').value = settings.session;
-  $('setInterval').value = settings.liveIntervalMs; $('setLogFrames').checked = settings.logLiveFrames;
+  const sel = $('setInterval'), v = String(settings.liveIntervalMs);
+  if (![...sel.options].some(o => o.value === v)) sel.add(new Option(`${v} ms`, v));
+  sel.value = v;
+  $('setLogFrames').checked = settings.logLiveFrames;
+  $('sessionChips').innerHTML = t('sessionChips').map(c => `<button type="button" class="chip-btn small" data-chip="${esc(c)}">+ ${esc(c)}</button>`).join('');
 }
 // Settings save on every edit (debounced) and on change, with a visible "Saved".
 let savedTimer, inputTimer;
@@ -710,9 +751,16 @@ function settingsSaved() {
   $(id).addEventListener('input', e => { clearTimeout(inputTimer); inputTimer = setTimeout(() => save(e), 400); });
   $(id).addEventListener('change', e => { clearTimeout(inputTimer); save(e); });
 });
+$('sessionChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-chip]'); if (!b) return;
+  const inp = $('setSession'), word = b.dataset.chip;
+  const cur = inp.value.trim();
+  if (cur.toLowerCase().split(/,\s*/).includes(word.toLowerCase())) return;
+  inp.value = cur ? `${cur}, ${word}` : word;
+  inp.dispatchEvent(new Event('change'));
+});
 $('setInterval').addEventListener('change', e => {
-  settings.liveIntervalMs = Math.max(100, Number(e.target.value) || DEFAULT_LIVE_INTERVAL_MS);
-  e.target.value = settings.liveIntervalMs; settingsSaved();
+  settings.liveIntervalMs = Math.max(100, Number(e.target.value) || DEFAULT_LIVE_INTERVAL_MS); settingsSaved();
 });
 $('setLogFrames').addEventListener('change', e => { settings.logLiveFrames = e.target.checked; settingsSaved(); });
 
@@ -757,7 +805,7 @@ function applyLang() {
   if (state.model && state.engine) showModelChip(state.model);
   if (!$('modelSheet').hidden) renderModelList();
   if (!$('menuSheet').hidden) renderMenu();
-  for (const [id, fn] of [['logSheet', renderLog], ['guideSheet', renderGuide], ['pestsSheet', renderPests], ['installSheet', renderInstall], ['aboutSheet', renderAbout]]) if (!$(id).hidden) fn();
+  for (const [id, fn] of [['logSheet', renderLog], ['settingsSheet', fillSettings], ['guideSheet', renderGuide], ['pestsSheet', renderPests], ['installSheet', renderInstall], ['aboutSheet', renderAbout]]) if (!$(id).hidden) fn();
 }
 function changeLang(l) {
   if (l === lang) return;

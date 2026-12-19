@@ -178,13 +178,43 @@
   <section id="settingsSheet" class="sheet" hidden role="dialog" aria-label="Test settings">
     <div class="sheet-card">
       <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
-      <h2 data-i18n="mSettings">Test settings</h2>
-      <p class="muted" data-i18n="setIntro"></p>
-      <label class="field"><span data-i18n="setDevice">Test phone ID</span> <input id="setDevice" type="text" placeholder="Redmi Note 12, Android 14"><small class="field-help" data-i18n="setDeviceHelp"></small></label>
-      <label class="field"><span data-i18n="setTester">Tester</span> <input id="setTester" type="text" placeholder="MA"><small class="field-help" data-i18n="setTesterHelp"></small></label>
-      <label class="field"><span data-i18n="setSession">Session note</span> <input id="setSession" type="text" placeholder="Layug visit 1"><small class="field-help" data-i18n="setSessionHelp"></small></label>
-      <label class="field"><span data-i18n="setInterval">Live interval (ms)</span> <input id="setInterval" type="number" min="100" step="50"><small class="field-help" data-i18n="setIntervalHelp"></small></label>
-      <label class="check"><input id="setLogFrames" type="checkbox"> <span><span data-i18n="setLogFrames">Log every live frame</span><small class="field-help" data-i18n="setLogFramesHelp"></small></span></label>
+      <div class="set-head">
+        <span class="set-head-ico" aria-hidden="true">&#9881;&#65039;</span>
+        <div><h2 data-i18n="mSettings">Test settings</h2><p class="muted" data-i18n="setIntro"></p></div>
+      </div>
+      <div class="set-card">
+        <label class="set-field">
+          <span class="sf-label"><span class="sf-ico" aria-hidden="true">&#128241;</span><span data-i18n="setDevice">Test phone ID</span></span>
+          <input id="setDevice" type="text" placeholder="Redmi Note 12, Android 14" autocomplete="off">
+          <small class="field-help" data-i18n="setDeviceHelp"></small>
+        </label>
+        <label class="set-field">
+          <span class="sf-label"><span class="sf-ico" aria-hidden="true">&#128100;</span><span data-i18n="setTester">Tester</span></span>
+          <input id="setTester" type="text" placeholder="MA" autocomplete="off">
+          <small class="field-help" data-i18n="setTesterHelp"></small>
+        </label>
+        <label class="set-field">
+          <span class="sf-label"><span class="sf-ico" aria-hidden="true">&#128221;</span><span data-i18n="setSession">Session note</span></span>
+          <input id="setSession" type="text" placeholder="Layug visit 1" autocomplete="off">
+          <small class="field-help" data-i18n="setSessionHelp"></small>
+        </label>
+        <div class="quick-chips" id="sessionChips"></div>
+      </div>
+      <h3 class="menu-h" data-i18n="setAdvanced">Advanced</h3>
+      <div class="set-card light">
+        <div class="set-row">
+          <span class="sf-ico" aria-hidden="true">&#9201;&#65039;</span>
+          <span class="mi-text"><span class="mi-title" data-i18n="setInterval">Live interval</span><span class="mi-sub" data-i18n="setIntervalHelp"></span></span>
+          <select id="setInterval" class="set-select" aria-label="Live interval">
+            <option value="250">250 ms</option><option value="500">500 ms</option><option value="1000">1000 ms</option>
+          </select>
+        </div>
+        <label class="set-row">
+          <span class="sf-ico" aria-hidden="true">&#127902;&#65039;</span>
+          <span class="mi-text"><span class="mi-title" data-i18n="setLogFrames">Log every live frame</span><span class="mi-sub" data-i18n="setLogFramesHelp"></span></span>
+          <input id="setLogFrames" type="checkbox" class="switch">
+        </label>
+      </div>
       <p class="set-saved" id="setSaved" hidden></p>
     </div>
   </section>
