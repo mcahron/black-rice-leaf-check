@@ -2,7 +2,7 @@
 
 First version (0.1.0) of the research app from Chapter 3, built as an installable web app (PWA) so the same app works on Android and iPhone at no cost. After it is opened once over HTTPS and added to the home screen, it has its own icon, opens full screen and works with Wi-Fi and mobile data off.
 
-**Status: 12-class trained models (v0.3.1).** `models/models.json` lists the seed 22 frozen-baseline and fine-tuned MobileNetV2 models, each in float32 (8.5 MB) and int8 (2.6 MB), made by the pipeline in `FINAL_THESIS/cnn12`. Seed 22 is deployed because its baseline + fine-tuned pair had the highest average validation macro F1 (Chapter 3 pair-selection rule). Every confidence threshold passed the Chapter 3 validation-only Wilson rule: fine-tuned int8 0.5, fine-tuned float32 0.55, baseline 0.85 (both formats). The default model is fine-tuned int8. Test results: fine-tuned int8 89.4% accuracy / 88.1% macro F1, fine-tuned float32 89.5% / 88.4%, baseline int8 69.5% / 65.9%, baseline float32 71.0% / 68.4% (details in `FINAL_THESIS/cnn12/results/summary.md`).
+**Status: 12-class trained models (v0.3.3).** The phone app has exactly two models to compare, both seed 22 MobileNetV2 in int8 (2.6 MB each), made by the pipeline in `FINAL_THESIS/cnn12`: the **fine-tuned** model (default, threshold 0.5) and the **frozen baseline** (threshold 0.85). Seed 22 is deployed because its baseline + fine-tuned pair had the highest average validation macro F1 (Chapter 3 pair-selection rule). Both thresholds passed the Chapter 3 validation-only Wilson rule. Test results: fine-tuned 89.4% accuracy / 88.1% macro F1, frozen baseline 69.5% / 65.9% (details in `FINAL_THESIS/cnn12/results/summary.md`). The float32 versions stay in `cnn12/results/models` for the computer-side comparison only; they are not shipped in the app.
 
 ## What it does (mapped to Chapter 3, Table 1)
 
@@ -12,7 +12,7 @@ First version (0.1.0) of the research app from Chapter 3, built as an installabl
 | Capture with a square guide, matching crop | `js/camera.js` (`guideRect` maps the guide through `object-fit: cover` to camera pixels) |
 | Live classification, one inference at a time, pause | `js/app.js` (`liveTick`, `stopLive`) |
 | Baseline / fine-tuned switch, same preprocessing | model chooser; `js/preprocess.js` is shared by every model |
-| Paired run on the same saved crop | result screen, "Run paired model on this image" |
+| Paired run on the same saved crop | result screen, "Run the other model on this image" |
 | Recommendations linked to labels | `js/recommendations.js` (**DRAFT, needs agricultural review**) |
 | Uncertain message below the validation threshold | `decide()` in `js/preprocess.js`; per-model `threshold` in `models.json` |
 | Offline operation | `sw.js` caches the app, models and the LiteRT.js runtime |
@@ -36,12 +36,12 @@ Developer self-test: open `tests/selftest.html` in headless Chrome or Edge with 
 ## Adding the trained models
 
 1. Export each model to `.tflite` with **float32 input and output tensors**. LiteRT.js accepts only float32/int32 inputs and outputs, so the int8 version must be quantized inside and keep float32 I/O.
-2. Copy the files into `models/`, for example `models/baseline_s11_fp32.tflite`.
+2. Copy the files into `models/`, for example `models/mnv2_s11_baseline_int8.tflite`.
 3. Add one entry per model to `models/models.json`:
 
 ```json
-{ "id": "baseline-s11-fp32", "label": "Baseline, seed 11 (float32)", "condition": "baseline",
-  "format": "float32", "seed": 11, "file": "models/baseline_s11_fp32.tflite",
+{ "id": "baseline-s11-int8", "label": "Frozen baseline (2.6 MB)", "condition": "baseline",
+  "format": "int8", "seed": 11, "file": "models/mnv2_s11_baseline_int8.tflite",
   "accelerator": "wasm", "threshold": 0.75 }
 ```
 

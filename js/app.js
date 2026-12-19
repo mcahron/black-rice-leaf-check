@@ -143,7 +143,7 @@ function renderModelList() {
     b.type = 'button';
     b.className = 'list-item' + (state.model && m.id === state.model.id ? ' selected' : '');
     const thr = m.threshold === null || m.threshold === undefined ? 'no validated threshold' : `threshold ${m.threshold}`;
-    b.innerHTML = `${esc(m.label)}<small>${esc(m.id)} \u00b7 ${esc(m.format)} \u00b7 ${esc(thr)}</small>`;
+    b.innerHTML = `${esc(m.label)}<small>${esc(thr)}</small>`;
     b.addEventListener('click', async () => {
       closeSheet('modelSheet');
       if (state.model && m.id === state.model.id) return;
@@ -296,12 +296,12 @@ function renderResult() {
       <div><div class="muted">Analysed area (224 \u00d7 224)</div><div class="muted"><code>${esc(cur.inputId)}</code></div></div>
     </div>
     ${resultBlock(cur.primary, cur.paired ? 'First model' : '')}
-    ${cur.paired ? `<div class="pair">${resultBlock(cur.paired, 'Paired model, same image')}</div>` : ''}
+    ${cur.paired ? `<div class="pair">${resultBlock(cur.paired, 'Other model, same image')}</div>` : ''}
     <label class="field">Reference label (researcher, optional)
       <select id="refLabel">${opts}</select></label>
     <div class="btn-row">
       <button type="button" class="btn" id="closeResultBtn">${state.mode === 'live' ? 'Back to live' : 'Retake'}</button>
-      ${cur.paired ? '' : '<button type="button" class="btn secondary" id="pairBtn">Run paired model on this image</button>'}
+      ${cur.paired ? '' : '<button type="button" class="btn secondary" id="pairBtn">Run the other model on this image</button>'}
       <button type="button" class="btn secondary" id="saveImgBtn">Save image</button>
     </div>`;
   const ref = $('refLabel');

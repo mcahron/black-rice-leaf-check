@@ -1,12 +1,12 @@
 {
-  "_comment": "classOrder MUST match cnn12/common.py CLASS_ORDER. Thresholds were chosen from validation data only (Chapter 3 Wilson rule, cnn12/export_and_threshold.py), separately for each model and format. Seed 22 is deployed because its baseline + fine-tuned pair had the highest average validation macro F1 (Chapter 3 pair-selection rule).",
+  "_comment": "classOrder MUST match cnn12/common.py CLASS_ORDER. Thresholds were chosen from validation data only (Chapter 3 Wilson rule, cnn12/export_and_threshold.py), separately for each model. Seed 22 is deployed because its baseline + fine-tuned pair had the highest average validation macro F1 (Chapter 3 pair-selection rule). The phone app ships only the int8 versions (2.6 MB each); the float32 files stay in cnn12/results/models for the computer-side comparison.",
   "classOrder": ["Healthy", "Bacterial Leaf Blight", "Sheath Blight", "Leaf Blast", "Leaf Scald", "Brown Spot",
                  "Tungro", "Rice Hispa", "Bacterial Leaf Streak", "Narrow Brown Spot", "Golden Apple Snail", "Stem Borer Damage"],
   "defaultModel": "finetuned-s22-int8",
   "models": [
     {
       "id": "finetuned-s22-int8",
-      "label": "Fine-tuned (int8, 2.6 MB)",
+      "label": "Fine-tuned (2.6 MB)",
       "condition": "fine-tuned",
       "format": "int8",
       "seed": 22,
@@ -14,30 +14,12 @@
       "threshold": 0.5
     },
     {
-      "id": "finetuned-s22-float32",
-      "label": "Fine-tuned (float32, 8.5 MB)",
-      "condition": "fine-tuned",
-      "format": "float32",
-      "seed": 22,
-      "file": "models/mnv2_s22_finetuned_float32.tflite",
-      "threshold": 0.55
-    },
-    {
       "id": "baseline-s22-int8",
-      "label": "Frozen baseline (int8, 2.6 MB)",
+      "label": "Frozen baseline (2.6 MB)",
       "condition": "baseline",
       "format": "int8",
       "seed": 22,
       "file": "models/mnv2_s22_baseline_int8.tflite",
-      "threshold": 0.85
-    },
-    {
-      "id": "baseline-s22-float32",
-      "label": "Frozen baseline (float32, 8.5 MB)",
-      "condition": "baseline",
-      "format": "float32",
-      "seed": 22,
-      "file": "models/mnv2_s22_baseline_float32.tflite",
       "threshold": 0.85
     }
   ]
