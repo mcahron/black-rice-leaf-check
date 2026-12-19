@@ -7,6 +7,7 @@ import { UI, SIMPLE } from './simple_text.js';
 import { lang, setLang, t, tIssue } from './i18n.js';
 import * as store from './store.js';
 import { makeZip } from './zip.js';
+import { makeXlsx } from './xlsx.js';
 
 const $ = id => document.getElementById(id);
 const els = {
@@ -678,7 +679,75 @@ function exportMeta() {
     deviceMemoryGB: navigator.deviceMemory || null };
 }
 const stamp = () => new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+// ---------- Excel workbook ----------
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+function manilaTime(iso) {
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: 'numeric', minute: '2-digit', hour12: true }).formatToParts(new Date(iso)).map(x => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute} ${p.dayPeriod}`;
+  } catch { return iso; }
+}
+const XL = {
+  tl: { sheet: 'Resulta', all: 'Lahat ng record', help: 'Paliwanag',
+    cols: ['Petsa at oras', 'Uri', 'Model', 'Hula', 'Score', 'Status', 'Tamang sagot', 'Tama ba?', 'Phone', 'Tester', 'Session', 'Photo ID', 'Record ID', 'Inference ms'],
+    yes: 'Oo', no: 'Hindi', column: 'Column' },
+  en: { sheet: 'Results', all: 'All records', help: 'Explanation',
+    cols: ['Date and time', 'Source', 'Model', 'Prediction', 'Score', 'Status', 'True label', 'Correct?', 'Phone', 'Tester', 'Session', 'Photo ID', 'Record ID', 'Inference ms'],
+    yes: 'Yes', no: 'No', column: 'Column' },
+};
+const XL_HELP = [
+  ['Petsa at oras / Date and time', 'Kailan sinuri, oras sa Pilipinas.', 'When the photo was checked, Philippine time.'],
+  ['Uri / Source', 'Kuha (camera), Litrato (gallery), Ibang model (parehong litrato, ibang model), Live.', 'Capture (camera), Photo (gallery), Other model (same photo, other model), Live.'],
+  ['Model', 'Fine-tuned (pangunahing model) o Frozen (baseline na pinaghahambingan).', 'Fine-tuned (main model) or Frozen (comparison baseline).'],
+  ['Hula / Prediction', 'Ang class na may pinakamataas na score.', 'The class with the highest score.'],
+  ['Score', 'Score ng model para sa hula (0-100%). Hindi ito tindi ng sakit.', 'The model score for the prediction (0-100%). Not disease severity.'],
+  ['Status', 'Sigurado = tinanggap; Hindi sigurado = mas mababa sa threshold; Malabo = hindi magamit ang litrato.', 'Sure = accepted; Not sure = below the threshold; Unclear = photo not usable.'],
+  ['Tamang sagot / True label', 'Ang tamang class na itinala ninyo (para sa research). Blangko kung hindi itinala.', 'The true class you recorded (for research). Blank if not recorded.'],
+  ['Tama ba? / Correct?', 'Oo kung pareho ang Hula at Tamang sagot. Blangko kung walang Tamang sagot.', 'Yes if Prediction equals True label. Blank if no true label.'],
+  ['Phone, Tester, Session', 'Mula sa Test settings.', 'From Test settings.'],
+  ['Photo ID', 'Pangalan ng litrato sa photos/ ng ZIP export.', 'Name of the photo in the ZIP export photos/ folder.'],
+  ['Record ID', 'Natatanging ID ng record (pareho sa CSV at data.json).', 'Unique record ID (same as in the CSV and data.json).'],
+  ['Inference ms', 'Ilang millisecond tumakbo ang model sa phone.', 'How many milliseconds the model took on the phone.'],
+  ['Lahat ng record / All records', 'Lahat ng record (kasama ang events) na may parehong columns ng CSV.', 'Every record (including events) with the same columns as the CSV.'],
+];
+function srcWord(r) {
+  const tl = lang === 'tl';
+  if (r.type === 'file') return tl ? 'Litrato' : 'Photo';
+  if (r.type === 'paired') return tl ? 'Ibang model' : 'Other model';
+  if (r.type === 'live_frame' || r.mode === 'live') return 'Live';
+  return tl ? 'Kuha' : 'Capture';
+}
+async function buildWorkbook(recs) {
+  const L = XL[lang];
+  const trials = recs.filter(r => CHECK_TYPES.has(r.type));
+  const rows = [L.cols];
+  for (const r of trials) {
+    const m = state.cfg.models.find(x => x.id === r.modelId);
+    const ref = r.referenceLabel || '';
+    rows.push([
+      manilaTime(r.timestamp), srcWord(r),
+      m ? t(isFineTuned(m) ? 'ftShort' : 'baseShort') : (r.modelId || ''),
+      r.predictedClass || '', typeof r.topScore === 'number' ? r.topScore : '',
+      r.status ? `${confWord(r)} (${r.status})` : t('failedCheck'),
+      ref, ref && r.predictedClass ? (ref === r.predictedClass ? L.yes : L.no) : '',
+      r.deviceLabel || '', r.tester || '', r.session || '', r.inputId || '', r.id,
+      typeof r.inferenceMs === 'number' ? r.inferenceMs : '',
+    ]);
+  }
+  return makeXlsx([
+    { name: L.sheet, rows, pct: [4] },
+    { name: L.all, rows: store.toRows(recs, state.cfg.classOrder), maxWidth: 40 },
+    { name: L.help, rows: [[L.column, 'Filipino', 'English'], ...XL_HELP], wrap: [1, 2], filter: false, maxWidth: 34 },
+  ]);
+}
 $('exportCsvBtn').addEventListener('click', async () => {
+  const recs = await store.allRecords();
+  await store.saveFile(`trial-log-${stamp()}.xlsx`, XLSX_MIME, await buildWorkbook(recs));
+  log(baseRecord('export', { success: true, details: { format: 'xlsx', records: recs.length } }));
+  toast(t('exported'));
+});
+$('exportCsvRaw').addEventListener('click', async () => {
   const recs = await store.allRecords();
   await store.saveFile(`trial-log-${stamp()}.csv`, 'text/csv', store.toCSV(recs, state.cfg.classOrder));
   log(baseRecord('export', { success: true, details: { format: 'csv', records: recs.length } }));
@@ -701,6 +770,7 @@ $('exportJsonBtn').addEventListener('click', async () => {
   }
   const data = { meta: exportMeta(), records: recs.map(r => (r.inputId ? { ...r, imageFile: fileFor[r.inputId] || null } : r)) };
   files.push({ name: 'results.csv', data: store.toCSV(recs, state.cfg.classOrder) });
+  files.push({ name: 'results.xlsx', data: await buildWorkbook(recs) });
   files.push({ name: 'data.json', data: JSON.stringify(data, null, 1) });
   files.push({ name: 'README.txt', data: [
     'Black Rice Leaf Check - export',
@@ -708,14 +778,16 @@ $('exportJsonBtn').addEventListener('click', async () => {
     'FILIPINO',
     '- photos/      : ang mga litratong sinuri (ang parisukat sa loob ng kahon, 224x224).',
     '                 Pangalan: <Photo ID>_<hula ng model>.png',
-    '- results.csv  : table ng lahat ng resulta. Buksan sa Excel. Pareho ng "I-export para sa Excel".',
+    '- results.xlsx : maayos na Excel table (Resulta, Lahat ng record, Paliwanag).',
+    '- results.csv  : raw na table ng lahat ng record (pareho ng "CSV (raw)").',
     '- data.json    : buong backup (lahat ng record + info ng app at phone).',
     '                 Ang "imageFile" ng bawat record ay tumuturo sa litrato sa photos/.',
     '',
     'ENGLISH',
     '- photos/      : the checked photos (the square inside the guide box, 224x224).',
     '                 Name: <Photo ID>_<model prediction>.png',
-    '- results.csv  : table of all results. Open in Excel. Same as "Export for Excel".',
+    '- results.xlsx : readable Excel table (Results, All records, Explanation).',
+    '- results.csv  : raw table of all records (same as "CSV (raw)").',
     '- data.json    : full backup (all records + app and phone info).',
     '                 Each record\'s "imageFile" points to its photo in photos/.',
     '',

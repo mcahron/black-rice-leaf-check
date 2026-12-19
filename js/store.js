@@ -90,6 +90,19 @@ export function toCSV(records, classOrder) {
   return '\uFEFF' + lines.join('\r\n');
 }
 
+/** Same columns as the CSV, as raw values (numbers stay numbers). */
+export function toRows(records, classOrder) {
+  const scoreCols = classOrder.map(c => `score_${c.replace(/\s+/g, '_')}`);
+  const rows = [BASE_COLUMNS.concat(scoreCols)];
+  for (const r of records) {
+    const row = BASE_COLUMNS.map(c => (r[c] === undefined ? null : r[c]));
+    const sc = Array.isArray(r.scores) ? r.scores : [];
+    classOrder.forEach((_, i) => row.push(sc[i] === undefined ? null : Number(sc[i].toFixed(6))));
+    rows.push(row);
+  }
+  return rows;
+}
+
 function blobToDataURL(blob) {
   return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
 }
