@@ -550,6 +550,15 @@ async function main() {
   updateMainBtn();
   refreshLogCount();
   if ('serviceWorker' in navigator) {
+    // When an updated worker takes over an already-controlled page, reload once
+    // so the page uses the new app files and model list together.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      location.reload();
+    });
     navigator.serviceWorker.register('./sw.js').catch(e => console.warn('Service worker not registered:', e));
   }
   try {

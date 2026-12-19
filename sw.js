@@ -1,8 +1,8 @@
-// Service worker: keeps the app, its models and the LiteRT.js runtime on the
+﻿// Service worker: keeps the app, its models and the LiteRT.js runtime on the
 // phone so classification works with Wi-Fi and mobile data turned off.
 // Bump CACHE_VERSION whenever app files or models change.
 
-const CACHE_VERSION = 'brl-v0.3.1';
+const CACHE_VERSION = 'brl-v0.3.2';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/config.js', './js/camera.js', './js/engine.js', './js/preprocess.js', './js/store.js', './js/recommendations.js',
@@ -53,13 +53,32 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache first, then network (and keep a copy for offline use).
+  // Model files and the LiteRT.js runtime never change under the same name:
+  // cache first, then network (and keep a copy for offline use).
+  if (!sameOrigin || url.pathname.endsWith('.tflite')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_VERSION);
+      const hit = await cache.match(req, { ignoreSearch: sameOrigin });
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok || res.type === 'opaque') cache.put(req, res.clone());
+      return res;
+    })());
+    return;
+  }
+
+  // App files and models.json: network first so an update is seen at once
+  // (an old models.json naming removed model files caused v0.3.1's load error),
+  // cached copy when offline.
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_VERSION);
-    const hit = await cache.match(req, { ignoreSearch: sameOrigin });
-    if (hit) return hit;
-    const res = await fetch(req);
-    if (res.ok || res.type === 'opaque') cache.put(req, res.clone());
-    return res;
+    try {
+      const res = await fetch(req, { cache: 'no-cache' });
+      if (res.ok) { cache.put(req, res.clone()); return res; }
+      const hit = await cache.match(req, { ignoreSearch: true });
+      return hit || res;
+    } catch {
+      return (await cache.match(req, { ignoreSearch: true })) || Response.error();
+    }
   })());
 });

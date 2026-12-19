@@ -68,7 +68,14 @@ class LiteRtEngine {
   async load() {
     if (!this.cfg.file) throw new Error(`Model "${this.cfg.id}" has no file.`);
     this.lrt = await getLiteRt();
-    this.model = await this.lrt.loadAndCompile(this.cfg.file, { accelerator: this.cfg.accelerator || 'wasm' });
+    // Fetch the bytes ourselves so a missing file gives a readable error
+    // instead of LiteRT's "Failed to load model from buffer".
+    let res;
+    try { res = await fetch(this.cfg.file); }
+    catch (e) { throw new Error(`Model file could not be downloaded (${e.message}). Reload the app while online.`); }
+    if (!res.ok) throw new Error(`Model file not found (HTTP ${res.status}). Reload the app while online.`);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    this.model = await this.lrt.loadAndCompile(bytes, { accelerator: this.cfg.accelerator || 'wasm' });
     const details = typeof this.model.getInputDetails === 'function' ? this.model.getInputDetails() : null;
     const d = details && details[0];
     // A dynamic batch dimension (-1) is fixed to 1: one image per call.
