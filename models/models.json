@@ -1,26 +1,26 @@
 {
-  "_comment": "classOrder MUST match cnn12/common.py CLASS_ORDER. Thresholds were chosen from validation data only (Chapter 3 Wilson rule, cnn12/export_and_threshold.py), separately for each model. Seed 22 is deployed because its baseline + fine-tuned pair had the highest average validation macro F1 (Chapter 3 pair-selection rule). The phone app ships only the int8 versions (2.6 MB each); the float32 files stay in cnn12/results/models for the computer-side comparison.",
+  "_comment": "classOrder MUST match cnn12/common.py CLASS_ORDER. Thresholds were chosen from validation data only (Chapter 3 Wilson rule, cnn12/export_and_threshold.py), separately for each model. Seed 11 is deployed because its baseline + fine-tuned pair had the highest average validation macro F1 (Chapter 3 pair-selection rule), after the 2026-12-19 retrain with EXIF-upright photos and all 30 epochs (best validation-loss checkpoint). The phone app ships only the int8 versions (2.6 MB each); the float32 files stay in cnn12/results/models for the computer-side comparison.",
   "classOrder": ["Healthy", "Bacterial Leaf Blight", "Sheath Blight", "Leaf Blast", "Leaf Scald", "Brown Spot",
                  "Tungro", "Rice Hispa", "Bacterial Leaf Streak", "Narrow Brown Spot", "Golden Apple Snail", "Stem Borer Damage"],
-  "defaultModel": "finetuned-s22-int8",
+  "defaultModel": "finetuned-s11-int8",
   "models": [
     {
-      "id": "finetuned-s22-int8",
+      "id": "finetuned-s11-int8",
       "label": "Fine-tuned (2.6 MB)",
       "condition": "fine-tuned",
       "format": "int8",
-      "seed": 22,
-      "file": "models/mnv2_s22_finetuned_int8.tflite",
+      "seed": 11,
+      "file": "models/mnv2_s11_finetuned_int8.tflite",
       "threshold": 0.5
     },
     {
-      "id": "baseline-s22-int8",
+      "id": "baseline-s11-int8",
       "label": "Frozen baseline (2.6 MB)",
       "condition": "baseline",
       "format": "int8",
-      "seed": 22,
-      "file": "models/mnv2_s22_baseline_int8.tflite",
-      "threshold": 0.85
+      "seed": 11,
+      "file": "models/mnv2_s11_baseline_int8.tflite",
+      "threshold": 0.9
     }
   ]
 }
