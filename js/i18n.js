@@ -13,7 +13,7 @@ setLang(lang);
 
 const S = {
   tl: {
-    model: 'Model', capture: 'Kuha', live: 'Live', image: 'Litrato', log: 'Log', menu: 'Menu',
+    model: 'Model', capture: 'Kuha', live: 'Live', image: 'Litrato', log: 'Talaan', menu: 'Menu',
     guide: 'Ilagay ang dahon sa loob ng kahon',
     camBlocked: 'Hindi pinayagan ang camera. Pindutin ang lock o settings sa tabi ng address, piliin ang Allow sa Camera, saka pindutin ang Subukan ulit.',
     camBlockedIOS: 'Hindi pinayagan ang camera. Sa iPhone, buksan ang Settings > Safari > Camera at piliin ang Allow, saka pindutin ang Subukan ulit.',
@@ -35,6 +35,10 @@ const S = {
     scoresTitle: 'Mga posibleng sagot', showAll: 'Ipakita lahat (12)', topPill: 'Pinakamataas',
     researchTitle: 'Itala ang tamang sagot', refQuestion: 'Ano talaga ang nasa litrato? (para sa research)',
     notRecorded: 'Hindi alam', saved: 'Naitala na', photoId: 'ID ng litrato',
+    chooseModel: 'Pumili ng model', modelNote: 'Pareho ang litrato at payo; ang model lang ang nagbabago.',
+    ftName: 'Fine-tuned', baseName: 'Frozen baseline', ftShort: 'Fine-tuned', baseShort: 'Frozen',
+    recommended: 'Inirerekomenda', forResearch: 'Para sa research',
+    ftDesc: 'Mas tumpak. Gamitin ito sa bukid.', baseDesc: 'Pinaghahambingan lang (mas mahina).',
     issues: {
       'Image too dark': 'Masyadong madilim',
       'Image too bright': 'Masyadong maliwanag',
@@ -65,6 +69,10 @@ const S = {
     scoresTitle: 'Possible answers', showAll: 'Show all (12)', topPill: 'Top',
     researchTitle: 'Record the true label', refQuestion: 'What is really in the photo? (for research)',
     notRecorded: 'Not recorded', saved: 'Saved', photoId: 'Photo ID',
+    chooseModel: 'Choose model', modelNote: 'Same photo and advice; only the model changes.',
+    ftName: 'Fine-tuned', baseName: 'Frozen baseline', ftShort: 'Fine-tuned', baseShort: 'Frozen',
+    recommended: 'Recommended', forResearch: 'For research',
+    ftDesc: 'More accurate. Use this in the field.', baseDesc: 'Comparison model only (weaker).',
     issues: {
       'Image too dark': 'Too dark',
       'Image too bright': 'Too bright',

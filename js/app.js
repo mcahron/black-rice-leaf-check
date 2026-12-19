@@ -57,7 +57,7 @@ async function log(rec) {
 }
 
 async function refreshLogCount() {
-  try { els.logCount.textContent = `Log (${await store.countRecords()})`; } catch { /* ignore */ }
+  try { els.logCount.textContent = `${t('log')} (${await store.countRecords()})`; } catch { /* ignore */ }
 }
 
 // ---------- UI helpers ----------
@@ -114,19 +114,19 @@ async function selectModel(id, reason) {
   if (state.live) await stopLive('model switch');
   const t0 = performance.now();
   els.mainBtn.disabled = true;
-  els.modelName.textContent = `${target.label} (${t('loading')})`;
+  showModelChip(target, t('loading'));
   if (state.engine) { state.engine.release(); state.engine = null; }
   state.model = target;
   try {
     state.engine = await loadEngine(target, state.cfg.classOrder.length);
     const ms = performance.now() - t0;
-    els.modelName.textContent = target.label;
+    showModelChip(target);
     settings.modelId = target.id; saveSettings();
     if (reason === 'switch') log(baseRecord('model_switch', { success: true, details: { from, to: target.id, loadMs: Math.round(ms) } }));
     return { ok: true, ms };
   } catch (e) {
     console.error(e);
-    els.modelName.textContent = `${target.label} (${t('loadFailed')})`;
+    showModelChip(target, t('loadFailed'));
     toast('Model could not be loaded: ' + e.message, 5000);
     log(baseRecord(reason === 'switch' ? 'model_switch' : 'model_load', { success: false, error: e.message, details: { from, to: target.id } }));
     state.engine = null;
@@ -136,25 +136,44 @@ async function selectModel(id, reason) {
   }
 }
 
+const isFineTuned = m => /fine/i.test(m.condition || '');
+const modelName = m => (m ? t(isFineTuned(m) ? 'ftName' : 'baseName') : '');
+const modelIcon = m => (m && isFineTuned(m) ? '\u2B50' : '\uD83E\uDDCA');
+function showModelChip(m, suffix = '') {
+  els.modelName.textContent = `${modelIcon(m)} ${t(isFineTuned(m) ? 'ftShort' : 'baseShort')}${suffix ? ' (' + suffix + ')' : ''}`;
+}
+
 function renderModelList() {
   const list = $('modelList');
   list.innerHTML = '';
   for (const m of state.cfg.models) {
+    const ft = isFineTuned(m);
+    const on = !!(state.model && m.id === state.model.id);
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'list-item' + (state.model && m.id === state.model.id ? ' selected' : '');
-    const thr = m.threshold === null || m.threshold === undefined ? 'no validated threshold' : `threshold ${m.threshold}`;
-    b.innerHTML = `${esc(m.label)}<small>${esc(thr)}</small>`;
+    b.className = 'model-card' + (on ? ' selected' : '');
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(on));
+    const size = (m.label.match(/\(([^)]+MB)\)/) || [])[1] || '';
+    b.innerHTML = `
+      <span class="mc-radio" aria-hidden="true">${on ? '\u2714' : ''}</span>
+      <span class="mc-body">
+        <span class="mc-title"><span aria-hidden="true">${modelIcon(m)}</span> ${esc(modelName(m))}
+          <span class="pill${ft ? '' : ' grey'}">${esc(t(ft ? 'recommended' : 'forResearch'))}</span></span>
+        <span class="mc-desc">${esc(t(ft ? 'ftDesc' : 'baseDesc'))}</span>
+        <span class="mc-meta">${esc(size)} \u00b7 threshold ${m.threshold ?? '-'}</span>
+      </span>`;
     b.addEventListener('click', async () => {
       closeSheet('modelSheet');
-      if (state.model && m.id === state.model.id) return;
+      if (on) return;
       const r = await selectModel(m.id, 'switch');
-      if (r.ok) toast(t('nowUsing') + m.label);
+      if (r.ok) toast(t('nowUsing') + modelName(m));
     });
     list.appendChild(b);
   }
-}
-$('modelBtn').addEventListener('click', () => { renderModelList(); openSheet('modelSheet'); });
+  $('modelSheetTitle').textContent = t('chooseModel');
+  $('modelSheetNote').textContent = t('modelNote');
+}$('modelBtn').addEventListener('click', () => { renderModelList(); openSheet('modelSheet'); });
 
 // ---------- classification ----------
 /** Run the selected model on a prepared 224x224 crop. */
@@ -601,9 +620,12 @@ function applyLang() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
   $('langItem').textContent = t('langItem');
+  refreshLogCount();
   if (!els.camMsg.hidden && state.camErr) els.camMsgText.textContent = camErrorText(state.camErr);
   if (state.current && !$('resultSheet').hidden) renderResult();
   if (state.lastLive && !els.liveResult.hidden && state.live) renderLiveResult(state.lastLive.r);
+  if (state.model && state.engine) showModelChip(state.model);
+  if (!$('modelSheet').hidden) renderModelList();
 }
 function changeLang(l) {
   if (l === lang) return;

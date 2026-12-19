@@ -1,7 +1,7 @@
 ﻿// Fixed application settings. Values marked GUESS must be finalized during
 // feasibility checks and then held constant for the paired phone tests.
 
-export const APP_VERSION = '0.4.2';
+export const APP_VERSION = '0.4.3';
 
 // LiteRT.js (Google's LiteRT runtime for the web). Pinned version.
 // Docs: https://developers.google.com/edge/litert/web/get_started

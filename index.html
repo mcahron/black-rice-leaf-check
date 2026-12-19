@@ -19,8 +19,7 @@
 <body>
   <header class="topbar">
     <button id="modelBtn" class="chip" type="button" aria-haspopup="dialog">
-      <span class="chip-label" data-i18n="model">Model</span>
-      <span id="modelName">Loading…</span>
+      <span id="modelName">…</span><span class="chip-caret" aria-hidden="true">&#9662;</span>
     </button>
     <div class="seg" role="tablist" aria-label="Mode">
       <button type="button" data-mode="capture" class="active" role="tab" data-i18n="capture">Capture</button>
@@ -51,7 +50,7 @@
     </button>
     <button id="mainBtn" type="button" class="shutter" aria-label="Capture"></button>
     <button id="logBtn" type="button" class="side-btn" aria-label="Research log">
-      <span class="ico">&#128203;</span><span id="logCount">Log</span>
+      <span class="ico">&#128203;</span><span id="logCount">Talaan</span>
     </button>
   </footer>
 
@@ -67,9 +66,9 @@
   <section id="modelSheet" class="sheet" hidden role="dialog" aria-label="Choose model">
     <div class="sheet-card">
       <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
-      <h2>Choose model</h2>
-      <p class="muted">Switching models never changes the crop, preprocessing, class order, recommendations or display rules.</p>
-      <div id="modelList" class="list"></div>
+      <h2 id="modelSheetTitle">Choose model</h2>
+      <p class="muted" id="modelSheetNote"></p>
+      <div id="modelList" class="model-list"></div>
     </div>
   </section>
 
