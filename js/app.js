@@ -464,16 +464,17 @@ function updateMainBtn() {
 }
 
 async function setMode(mode) {
+  if (mode !== 'capture' && mode !== 'live') return;
   if (mode === state.mode) return;
   const from = state.mode;
   if (state.live) await stopLive('mode switch');
   state.mode = mode;
-  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
   els.liveResult.hidden = true;
   updateMainBtn();
   log(baseRecord('mode_switch', { success: camera.ready, details: { from, to: mode, previewReady: camera.ready } }));
 }
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
 els.mainBtn.addEventListener('click', () => {
   if (state.mode === 'capture') captureAndClassify('camera');
