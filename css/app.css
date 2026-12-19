@@ -322,3 +322,9 @@ details.research summary { cursor: pointer; }
 .switch:checked::after { transform: translateX(20px); }
 
 .small-link { display: block; margin: 4px auto 0; font-size: 14px; text-decoration: underline; }
+
+@supports (height: 1dvh) {
+  .sheet-card { max-height: 92dvh; }
+  .log-cards { max-height: 52dvh; }
+  .guide { width: min(70vw, 62dvh, 420px); }
+}

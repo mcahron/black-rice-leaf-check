@@ -248,7 +248,7 @@ async function captureAndClassify(source, file) {
     let grabbed;
     if (source === 'file') grabbed = await grabFromFile(file, els.canvas);
     else {
-      if (!camera.ready) throw new Error('Camera is not ready.');
+      if (!camera.ready) throw new Error(t('camNotReady'));
       grabbed = camera.grab(els.guide, els.canvas);
     }
     const imageData = grabbed.imageData;
@@ -266,7 +266,7 @@ async function captureAndClassify(source, file) {
     await log(rec);
   } catch (e) {
     console.error(e);
-    toast(t('checkFailed') + e.message, 4500);
+    toast(e.name === 'BadImage' ? t('badImage') : t('checkFailed') + e.message, 5000);
     log(baseRecord(type, { success: false, error: e.message }));
   } finally {
     state.busy = false;
@@ -296,6 +296,9 @@ async function runPaired() {
     await nextFrame();
     rec.endToEndMs = Number((performance.now() - tAccept).toFixed(2));
     await log(rec);
+    // Go back to the model the user chose, so the next check uses it again.
+    const back = await selectModel(m.id, 'switch');
+    if (!back.ok) toast(t('nowUsing') + modelName(state.model));
   } catch (e) {
     toast(t('pairedFailed') + e.message, 4500);
     log(baseRecord('paired', { success: false, error: e.message, inputId: cur.inputId }));
@@ -355,6 +358,7 @@ function resultBlock(entry, heading) {
     <p class="rec-note">${esc(ui.note)}</p>
     <details class="more"><summary>${esc(ui.more)}</summary>
       ${v.accepted && rec ? `
+        ${t('detailsEnOnly') ? `<p class="muted tiny">${esc(t('detailsEnOnly'))}</p>` : ''}
         <dl>
           <dt>${esc(ui.cause)}</dt><dd>${esc(rec.pathogen)}</dd>
           <dt>${esc(ui.signs)}</dt><dd>${esc(rec.symptoms)}</dd>
@@ -364,13 +368,13 @@ function resultBlock(entry, heading) {
         ${rec.source ? `<p class="rec-source">${esc(ui.source)}: ${esc(rec.source)}</p>` : ''}` : `
         <p>${esc(lang === 'tl' ? 'Pinakamalapit na hula (hindi tiyak)' : 'Closest guess (not reliable)')}: <b>${esc(r.className)}</b> ${pct(r.top)}</p>`}
       <p class="muted">Model: ${esc(model.label)} (<code>${esc(model.id)}</code>)<br>
-        Threshold: ${esc(thr)} \u00b7 Inference ${r.inferenceMs.toFixed(1)} ms<br>${esc(SCORE_NOTE)}</p>
+        Threshold: ${esc(thr)} \u00b7 Inference ${r.inferenceMs.toFixed(1)} ms<br>${esc(t('scoreNote'))}</p>
       <h4 class="scores-h">${esc(t('scoresTitle'))}</h4>
       <div class="scores">${ranked.slice(0, 3).map(([i, x], k) => scoreRow(i, x, k === 0)).join('')}</div>
       <details class="all-scores"><summary>${esc(t('showAll'))}</summary>
         <div class="scores">${ranked.slice(3).map(([i, x]) => scoreRow(i, x, false)).join('')}</div>
       </details>
-      <p class="muted tiny">Quality: brightness ${r.quality.mean.toFixed(0)}, contrast ${r.quality.std.toFixed(1)}, sharpness ${r.quality.sharpness.toFixed(0)} \u00b7
+      <p class="muted tiny">${esc(t('qualityLine').replace('{b}', r.quality.mean.toFixed(0)).replace('{c}', r.quality.std.toFixed(1)).replace('{s}', r.quality.sharpness.toFixed(0)))} \u00b7
       Record <code>${esc(entry.rec.id)}</code></p>
     </details>`;
 }
@@ -423,13 +427,13 @@ function renderResult() {
 }
 
 // ---------- live mode ----------
-function renderLiveResult(r) {
+function renderLiveResult(r, paused = false) {
   const v = verdict(r);
   els.liveResult.hidden = false;
   els.liveResult.className = `live-result lvl-${v.level}`;
   els.liveResult.innerHTML = `<div class="live-row"><span class="v-icon" aria-hidden="true">${v.icon}</span>
     <span class="live-text"><span class="cls">${esc(v.title)}</span>
-    <span class="sub">${esc(v.accepted ? `${v.word} \u00b7 ${Math.round(r.top * 100)}%` : (v.short || v.word))} \u00b7 ${esc(t('pauseToRead'))}</span></span></div>`;
+    <span class="sub">${esc(v.accepted ? `${v.word} \u00b7 ${Math.round(r.top * 100)}%` : (v.short || v.word))}${paused ? '' : ` \u00b7 ${esc(t('pauseToRead'))}`}</span></span></div>`;
 }
 
 function renderLiveStats() {
@@ -509,6 +513,7 @@ async function stopLive(reason = 'paused') {
 }
 
 function showLiveGuidanceButton() {
+  renderLiveResult(state.lastLive.r, true);
   els.liveResult.insertAdjacentHTML('beforeend', `<div class="btn-row"><button type="button" class="btn big" id="liveGuideBtn">${esc(t('openGuide'))}</button></div>`);
   $('liveGuideBtn').addEventListener('click', openLastLive);
 }
@@ -864,7 +869,7 @@ function renderAbout() {
     <p class="muted">${esc(t('aboutLimit'))}</p>
     <p class="muted">${esc(t('aboutSources'))}</p>
     <div class="rec-note">${esc(UI[lang].note)}</div>
-    <p class="muted tiny">App ${APP_VERSION} \u00b7 LiteRT.js ${LITERT_VERSION} \u00b7 input ${INPUT_SIZE}\u00d7${INPUT_SIZE} \u00b7 ${navigator.onLine ? 'online' : 'offline'} \u00b7 ${isStandalone() ? 'installed' : 'in browser'}<br>${esc(SCORE_NOTE)}</p>`;
+    <p class="muted tiny">App ${APP_VERSION} \u00b7 LiteRT.js ${LITERT_VERSION} \u00b7 input ${INPUT_SIZE}\u00d7${INPUT_SIZE} \u00b7 ${navigator.onLine ? 'online' : 'offline'} \u00b7 ${isStandalone() ? 'installed' : 'in browser'}<br>${esc(t('scoreNote'))}</p>`;
 }
 // ---------- language ----------
 function applyLang() {
@@ -929,8 +934,13 @@ async function main() {
   }
 }
 
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && state.live) stopLive('app hidden');
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) { if (state.live) stopLive('app hidden'); return; }
+  // Phones (especially iPhone) may stop the camera while the app is in the
+  // background; start it again when the user comes back.
+  if (camera.ended || (camera.stream && camera.video.paused)) {
+    try { if (camera.ended) await startCamera(); else await camera.video.play(); } catch { await startCamera(); }
+  }
 });
 
 main();

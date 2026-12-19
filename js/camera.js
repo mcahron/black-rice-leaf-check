@@ -34,6 +34,12 @@ export class Camera {
     return !!this.stream && this.video.readyState >= 2 && this.video.videoWidth > 0;
   }
 
+  /** True when a stream was started but its track has ended (e.g. after the phone locked). */
+  get ended() {
+    const tr = this.stream && this.stream.getVideoTracks()[0];
+    return !!tr && tr.readyState === 'ended';
+  }
+
   settings() {
     const track = this.stream && this.stream.getVideoTracks()[0];
     const s = track && track.getSettings ? track.getSettings() : {};
@@ -71,20 +77,108 @@ export class Camera {
   }
 }
 
+// Largest side read at full detail before the exact area resize. Bigger
+// crops are first scaled down by the browser (keeps memory low on phones).
+const MAX_READ = 2048;
+let work = null;
+
 export function drawSquare(source, sx, sy, s, canvas) {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(source, sx, sy, s, s, 0, 0, canvas.width, canvas.height);
-  return { imageData: ctx.getImageData(0, 0, canvas.width, canvas.height), rect: { sx, sy, s } };
+  const out = canvas.width;
+  const n = Math.max(out, Math.min(MAX_READ, Math.round(s)));
+  try {
+    if (!work) work = document.createElement('canvas');
+    if (work.width !== n) { work.width = n; work.height = n; }
+    const wctx = work.getContext('2d', { willReadFrequently: true });
+    wctx.imageSmoothingEnabled = true;
+    wctx.imageSmoothingQuality = 'high';
+    wctx.drawImage(source, sx, sy, s, s, 0, 0, n, n);
+    const src = wctx.getImageData(0, 0, n, n);
+    const img = ctx.createImageData(out, out);
+    areaResize(src.data, n, img.data, out);
+    ctx.putImageData(img, 0, 0);
+  } catch (e) {
+    // Fallback: plain browser resize.
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(source, sx, sy, s, s, 0, 0, out, out);
+  }
+  return { imageData: ctx.getImageData(0, 0, out, out), rect: { sx, sy, s } };
+}
+
+/**
+ * Exact area-average resize of a square RGBA image (n x n -> m x m), the same
+ * as tf.image.resize(method="area") used to make the training crops.
+ */
+function areaResize(src, n, dst, m) {
+  const scale = n / m;
+  // Per output index: list of [sourceIndex, weight].
+  const taps = [];
+  for (let o = 0; o < m; o++) {
+    const a = o * scale, b = a + scale, list = [];
+    for (let i = Math.floor(a); i < Math.min(n, Math.ceil(b)); i++) {
+      const w = Math.min(b, i + 1) - Math.max(a, i);
+      if (w > 1e-9) list.push(i, w / scale);
+    }
+    taps.push(list);
+  }
+  const tmp = new Float32Array(n * m * 3);          // horizontal pass: n rows x m cols
+  for (let y = 0; y < n; y++) {
+    const row = y * n * 4;
+    for (let o = 0; o < m; o++) {
+      const t = taps[o]; let r = 0, g = 0, bl = 0;
+      for (let k = 0; k < t.length; k += 2) {
+        const p = row + t[k] * 4, w = t[k + 1];
+        r += src[p] * w; g += src[p + 1] * w; bl += src[p + 2] * w;
+      }
+      const q = (y * m + o) * 3;
+      tmp[q] = r; tmp[q + 1] = g; tmp[q + 2] = bl;
+    }
+  }
+  for (let o = 0; o < m; o++) {                      // vertical pass
+    const t = taps[o];
+    for (let x = 0; x < m; x++) {
+      let r = 0, g = 0, bl = 0;
+      for (let k = 0; k < t.length; k += 2) {
+        const q = (t[k] * m + x) * 3, w = t[k + 1];
+        r += tmp[q] * w; g += tmp[q + 1] * w; bl += tmp[q + 2] * w;
+      }
+      const d = (o * m + x) * 4;
+      dst[d] = Math.round(r); dst[d + 1] = Math.round(g); dst[d + 2] = Math.round(bl); dst[d + 3] = 255;
+    }
+  }
 }
 
 /** Saved image (gallery): largest centred square. */
 export async function grabFromFile(file, canvas) {
-  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(file));
+  const bmp = await decodeImage(file);
   const s = Math.min(bmp.width, bmp.height);
-  const out = drawSquare(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, canvas);
+  // Whole-pixel offsets, as in the training crop.
+  const out = drawSquare(bmp.drawSource || bmp, Math.floor((bmp.width - s) / 2), Math.floor((bmp.height - s) / 2), s, canvas);
   out.sourceSize = { width: bmp.width, height: bmp.height };
   bmp.close && bmp.close();
   return out;
+}
+
+/** Decode a picture file upright (EXIF applied). Falls back to <img> on older Safari. */
+async function decodeImage(file) {
+  if (typeof createImageBitmap === 'function') {
+    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { /* try next */ }
+    try { return await createImageBitmap(file); } catch { /* try next */ }
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    await img.decode();
+    if (!img.naturalWidth) throw new Error('empty');
+    return { width: img.naturalWidth, height: img.naturalHeight, drawSource: img, close: null };
+  } catch {
+    const e = new Error('This picture could not be opened.');
+    e.name = 'BadImage';
+    throw e;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 }

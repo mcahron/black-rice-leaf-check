@@ -118,7 +118,8 @@ export async function toJSON(records, meta) {
 export async function saveFile(name, mime, content) {
   const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
   const file = new File([blob], name, { type: mime });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+  const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: name }); return 'shared'; }
     catch (e) { if (e.name === 'AbortError') return 'cancelled'; }
   }
