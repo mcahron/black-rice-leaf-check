@@ -14,6 +14,7 @@ First version (0.1.0) of the research app from Chapter 3, built as an installabl
 | Baseline / fine-tuned switch, same preprocessing | model chooser; `js/preprocess.js` is shared by every model |
 | Paired run on the same saved crop | result screen, "Run the other model on this image" |
 | Recommendations linked to labels | `js/recommendations.js` (general guidance from PhilRice, RRDI Sri Lanka, TNAU Agritech and University of Arkansas Extension; each class shows its source) |
+| Farmer-friendly result card in Filipino (default) and English | `js/simple_text.js` (icon, short line, 2-3 steps per class), `js/i18n.js` (main-screen labels); FIL / EN switch in the top bar and on the result card. Full sourced advice and research details sit under "Higit pang detalye / More details" |
 | Uncertain message below the validation threshold | `decide()` in `js/preprocess.js`; per-model `threshold` in `models.json` |
 | Offline operation | `sw.js` caches the app, models and the LiteRT.js runtime |
 | Research records and export | `js/store.js` (IndexedDB), Log, Export CSV / JSON + images |

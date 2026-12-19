@@ -29,6 +29,13 @@ button { font: inherit; cursor: pointer; }
 .seg button { border: 0; background: transparent; color: #cfe3d4; padding: 7px 12px; border-radius: 8px; font-size: 14px; }
 .seg button.active { background: var(--accent); color: #fff; }
 .icon-btn { border: 0; background: transparent; color: #fff; font-size: 22px; padding: 4px 8px; }
+.seg.lang button { padding: 7px 8px; font-size: 13px; font-weight: 700; }
+@media (max-width: 400px) {
+  .topbar { gap: 6px; padding-left: 8px; padding-right: 6px; }
+  .seg button { padding: 7px 9px; }
+  .seg.lang button { padding: 7px 6px; }
+  .icon-btn { padding: 4px 4px; }
+}
 
 /* Camera */
 .camera { position: relative; flex: 1; overflow: hidden; background: #000; }
@@ -37,10 +44,12 @@ button { font: inherit; cursor: pointer; }
   border: 3px solid #fff; border-radius: 6px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .38); }
 .guide span { position: absolute; left: 0; right: 0; top: -30px; text-align: center; font-size: 13px; text-shadow: 0 1px 3px #000; }
 .guide.live { border-color: #7fe39b; }
-.live-result { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(13, 26, 18, .88); border-radius: 12px; padding: 10px 12px; }
-.live-result .cls { font-size: 18px; font-weight: 600; }
-.live-result .sub { font-size: 13px; opacity: .8; }
-.live-result.uncertain .cls { color: #ffcf7a; font-size: 15px; }
+.live-result { position: absolute; left: 12px; right: 12px; bottom: 12px; border-radius: 14px; padding: 10px 12px; border: 2px solid; }
+.live-row { display: flex; gap: 10px; align-items: center; }
+.live-row .v-icon { font-size: 34px; line-height: 1; }
+.live-text { display: flex; flex-direction: column; min-width: 0; }
+.live-result .cls { font-size: 20px; font-weight: 800; }
+.live-result .sub { font-size: 14px; }
 .live-stats { position: absolute; top: 8px; right: 8px; font-size: 11px; background: rgba(0, 0, 0, .55); padding: 4px 7px; border-radius: 6px; font-variant-numeric: tabular-nums; }
 .cam-msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #101d15; }
 .cam-msg p { max-width: 420px; line-height: 1.45; }
@@ -75,12 +84,37 @@ button { font: inherit; cursor: pointer; }
 .field input, .field select { font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 12px 0; }
 
-/* Result */
-.result-head { display: flex; gap: 14px; align-items: center; }
-.result-head img { width: 96px; height: 96px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); }
-.result-class { font-size: 22px; font-weight: 700; margin: 0; }
-.result-class.uncertain { color: var(--warn); font-size: 17px; }
-.result-meta { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+/* Result (farmer view) */
+.result-top { display: flex; align-items: flex-start; gap: 12px; margin: 0 40px 12px 0; }
+.result-photo { display: block; width: 88px; height: 88px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); }
+.card-lang { margin-left: auto; background: #e6ece4; }
+.card-lang button { color: var(--ink); }
+.card-lang button.active { color: #fff; }
+.verdict { display: flex; gap: 12px; align-items: center; border-radius: 14px; padding: 14px; border: 2px solid; }
+.verdict .v-icon { font-size: 44px; line-height: 1; flex: none; }
+.v-text { min-width: 0; }
+.v-name { font-size: 24px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.v-short { font-size: 16px; margin-top: 4px; line-height: 1.35; }
+.lvl-ok { background: #e3f4e7; border-color: #2f8f4e; color: #0f3d1d; }
+.lvl-warn { background: #fff1d6; border-color: #c27c00; color: #4a2f00; }
+.lvl-bad { background: #fde4e1; border-color: #c0392b; color: #5a120c; }
+.conf { display: flex; align-items: center; gap: 10px; margin: 12px 2px 0; font-size: 16px; }
+.conf-word { font-weight: 700; white-space: nowrap; }
+.conf-track { flex: 1; height: 10px; background: #e3e8e0; border-radius: 6px; overflow: hidden; }
+.conf-track span { display: block; height: 100%; background: var(--accent); }
+.conf-pct { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.todo-h { font-size: 18px !important; margin: 18px 0 6px !important; }
+.steps { margin: 0; padding-left: 26px; font-size: 18px; line-height: 1.4; }
+.steps li { margin: 0 0 10px; padding-left: 4px; }
+.steps li::marker { font-weight: 800; color: var(--accent); }
+details.more { margin-top: 12px; font-size: 14px; line-height: 1.45; border-top: 1px solid var(--line); padding-top: 10px; }
+details.more summary { cursor: pointer; font-size: 16px; font-weight: 600; color: var(--accent); padding: 8px 0; }
+details.more dt { font-weight: 600; margin-top: 8px; }
+details.more dd { margin: 2px 0 0; }
+.actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.btn.big { font-size: 18px; padding: 16px; border-radius: 14px; }
+.btn.link { background: transparent; color: var(--accent); padding: 8px; font-weight: 600; }
+.pair-h { font-size: 15px; color: var(--muted); }
 .bars { margin-top: 12px; }
 .bar { display: grid; grid-template-columns: 1fr 52px; gap: 6px; align-items: center; font-size: 13px; margin: 5px 0; }
 .bar .track { grid-column: 1 / -1; height: 6px; background: #e3e8e0; border-radius: 4px; overflow: hidden; }
@@ -91,7 +125,7 @@ button { font: inherit; cursor: pointer; }
 .rec dt { font-weight: 600; margin-top: 8px; }
 .rec dd { margin: 2px 0 0; }
 .rec-source { margin: 10px 0 0; font-size: 12px; color: var(--muted); font-style: italic; }
-.rec-note { margin: 10px 0 0; padding: 8px 10px; font-size: 12.5px; color: #3d4a3d; background: #f2f5f0; border-radius: 8px; }
+.rec-note { margin: 10px 0 0; padding: 10px 12px; font-size: 14px; color: #3d4a3d; background: #eef2ec; border-radius: 10px; }
 .pair { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 10px; }
 details.research { margin-top: 12px; font-size: 13px; color: var(--muted); }
 details.research summary { cursor: pointer; }

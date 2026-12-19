@@ -19,12 +19,16 @@
 <body>
   <header class="topbar">
     <button id="modelBtn" class="chip" type="button" aria-haspopup="dialog">
-      <span class="chip-label">Model</span>
+      <span class="chip-label" data-i18n="model">Model</span>
       <span id="modelName">Loading…</span>
     </button>
     <div class="seg" role="tablist" aria-label="Mode">
-      <button type="button" data-mode="capture" class="active" role="tab">Capture</button>
-      <button type="button" data-mode="live" role="tab">Live</button>
+      <button type="button" data-mode="capture" class="active" role="tab" data-i18n="capture">Capture</button>
+      <button type="button" data-mode="live" role="tab" data-i18n="live">Live</button>
+    </div>
+    <div class="seg lang" role="group" aria-label="Wika / Language">
+      <button type="button" data-lang="tl">FIL</button>
+      <button type="button" data-lang="en">EN</button>
     </div>
     <button id="menuBtn" class="icon-btn" type="button" aria-label="Menu">&#9776;</button>
   </header>
@@ -32,18 +36,18 @@
   <main id="cameraView" class="camera">
     <video id="video" playsinline muted autoplay></video>
     <div class="shade"></div>
-    <div id="guide" class="guide" aria-hidden="true"><span>Place one leaf area inside the square</span></div>
+    <div id="guide" class="guide" aria-hidden="true"><span data-i18n="guide">Place the leaf inside the box</span></div>
     <div id="liveResult" class="live-result" hidden></div>
     <div id="liveStats" class="live-stats" hidden></div>
     <div id="camMsg" class="cam-msg" hidden>
       <p id="camMsgText"></p>
-      <button id="camRetryBtn" type="button" class="btn">Try camera again</button>
+      <button id="camRetryBtn" type="button" class="btn" data-i18n="camRetry">Try camera again</button>
     </div>
   </main>
 
   <footer class="controls">
     <button id="galleryBtn" type="button" class="side-btn" aria-label="Open saved image">
-      <span class="ico">&#128444;</span><span>Image</span>
+      <span class="ico">&#128444;</span><span data-i18n="image">Photo</span>
     </button>
     <button id="mainBtn" type="button" class="shutter" aria-label="Capture"></button>
     <button id="logBtn" type="button" class="side-btn" aria-label="Research log">
@@ -75,6 +79,7 @@
       <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
       <h2>Menu</h2>
       <div class="list">
+        <button type="button" class="list-item" id="langItem">Language</button>
         <button type="button" class="list-item" data-open="logSheet">Research log and export</button>
         <button type="button" class="list-item" data-open="settingsSheet">Test settings</button>
         <button type="button" class="list-item" id="installItem" data-open="installSheet">Install on this phone</button>

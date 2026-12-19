@@ -2,7 +2,9 @@ import { APP_VERSION, DEFAULT_LIVE_INTERVAL_MS, STALL_MS, UNCERTAIN_MESSAGE, INP
 import { Camera, grabFromFile } from './camera.js';
 import { prepareInput, qualityIssue, decide } from './preprocess.js';
 import { loadEngine } from './engine.js';
-import { RECOMMENDATIONS, RECOMMENDATIONS_STATUS, UNCERTAIN_EXPLANATION, SCORE_NOTE } from './recommendations.js';
+import { RECOMMENDATIONS, RECOMMENDATIONS_STATUS, SCORE_NOTE } from './recommendations.js';
+import { UI, SIMPLE } from './simple_text.js';
+import { lang, setLang, t, tIssue } from './i18n.js';
 import * as store from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -78,6 +80,14 @@ const pct = v => (v * 100).toFixed(1) + '%';
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
 
 // ---------- camera ----------
+function camErrorText(e) {
+  let msg;
+  if (e.name === 'NotAllowedError' || e.name === 'SecurityError') msg = isIOS() ? t('camBlockedIOS') : t('camBlocked');
+  else if (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') msg = t('camNone');
+  else msg = e.message || t('camFail');
+  return msg + ' ' + t('camStill');
+}
+
 async function startCamera() {
   els.camMsg.hidden = true;
   const t0 = performance.now();
@@ -85,17 +95,8 @@ async function startCamera() {
     await camera.start();
     return { ok: true, ms: performance.now() - t0 };
   } catch (e) {
-    let msg;
-    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') {
-      msg = isIOS()
-        ? 'Camera access was blocked. On iPhone open Settings > Safari > Camera (or the app\u2019s site settings) and choose Allow, then tap Try again.'
-        : 'Camera access was blocked. Tap the lock or settings icon next to the address, allow Camera, then tap Try again.';
-    } else if (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') {
-      msg = 'No usable camera was found on this device.';
-    } else {
-      msg = e.message || 'The camera could not be started.';
-    }
-    els.camMsgText.textContent = msg + ' You can still analyse a saved image with the Image button.';
+    state.camErr = e;
+    els.camMsgText.textContent = camErrorText(e);
     els.camMsg.hidden = false;
     log(baseRecord('camera_error', { success: false, error: `${e.name}: ${e.message}` }));
     return { ok: false, ms: performance.now() - t0, error: e };
@@ -113,7 +114,7 @@ async function selectModel(id, reason) {
   if (state.live) await stopLive('model switch');
   const t0 = performance.now();
   els.mainBtn.disabled = true;
-  els.modelName.textContent = `${target.label} (loading…)`;
+  els.modelName.textContent = `${target.label} (${t('loading')})`;
   if (state.engine) { state.engine.release(); state.engine = null; }
   state.model = target;
   try {
@@ -125,7 +126,7 @@ async function selectModel(id, reason) {
     return { ok: true, ms };
   } catch (e) {
     console.error(e);
-    els.modelName.textContent = `${target.label} (failed to load)`;
+    els.modelName.textContent = `${target.label} (${t('loadFailed')})`;
     toast('Model could not be loaded: ' + e.message, 5000);
     log(baseRecord(reason === 'switch' ? 'model_switch' : 'model_load', { success: false, error: e.message, details: { from, to: target.id } }));
     state.engine = null;
@@ -148,7 +149,7 @@ function renderModelList() {
       closeSheet('modelSheet');
       if (state.model && m.id === state.model.id) return;
       const r = await selectModel(m.id, 'switch');
-      if (r.ok) toast(`Now using ${m.label}`);
+      if (r.ok) toast(t('nowUsing') + m.label);
     });
     list.appendChild(b);
   }
@@ -184,7 +185,7 @@ const canvasBlob = (canvas) => new Promise(res => canvas.toBlob(res, 'image/png'
 
 async function captureAndClassify(source, file) {
   if (state.busy) return;
-  if (!state.engine) { toast('No model loaded.'); return; }
+  if (!state.engine) { toast(t('noModel')); return; }
   state.busy = true;
   const tAccept = performance.now();
   const type = source === 'file' ? 'file' : 'capture';
@@ -210,7 +211,7 @@ async function captureAndClassify(source, file) {
     await log(rec);
   } catch (e) {
     console.error(e);
-    toast('Classification failed: ' + e.message, 4500);
+    toast(t('checkFailed') + e.message, 4500);
     log(baseRecord(type, { success: false, error: e.message }));
   } finally {
     state.busy = false;
@@ -248,39 +249,58 @@ async function runPaired() {
   }
 }
 
+/** What the farmer sees: icon, title, one line, level colour and steps. */
+function verdict(r) {
+  const ui = UI[lang];
+  if (r.status === 'accepted') {
+    const s = SIMPLE[r.className];
+    const txt = (s && s[lang]) || { name: r.className, short: '', steps: [] };
+    return { accepted: true, icon: s ? s.icon : '\u2705', level: s ? s.level : 'warn', title: txt.name, short: txt.short, steps: txt.steps,
+      word: r.top >= 0.85 ? ui.sure : ui.fairlySure };
+  }
+  if (r.status === 'unusable') {
+    return { accepted: false, icon: '\uD83D\uDCF7', level: 'warn', title: ui.unusableTitle, short: tIssue(r.issue), steps: ui.uncertainSteps, word: ui.notSure };
+  }
+  return { accepted: false, icon: '\u2753', level: 'warn', title: ui.uncertainTitle, short: '', steps: ui.uncertainSteps, word: ui.notSure };
+}
+
 function resultBlock(entry, heading) {
   const { r, model } = entry;
-  const accepted = r.status === 'accepted';
-  const top3 = r.scores.map((v, i) => [i, v]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const ui = UI[lang];
+  const v = verdict(r);
   const rec = RECOMMENDATIONS[r.className];
+  const top3 = r.scores.map((x, i) => [i, x]).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const thr = model.threshold === null || model.threshold === undefined ? 'none validated yet' : model.threshold;
+  const pctTop = Math.round(r.top * 100);
   return `
-    ${heading ? `<h3>${esc(heading)}</h3>` : ''}
-    <p class="result-class ${accepted ? '' : 'uncertain'}">${esc(accepted ? r.className : UNCERTAIN_MESSAGE)}</p>
-    <div class="result-meta">
-      ${accepted ? `Model score: <b>${pct(r.top)}</b><br>` : ''}
-      Model: ${esc(model.label)} (<code>${esc(model.id)}</code>)<br>
-      Threshold: ${esc(thr)} \u00b7 Inference ${r.inferenceMs.toFixed(1)} ms
+    ${heading ? `<h3 class="pair-h">${esc(heading)}</h3>` : ''}
+    <div class="verdict lvl-${v.level}">
+      <div class="v-icon" aria-hidden="true">${v.icon}</div>
+      <div class="v-text"><div class="v-name">${esc(v.title)}</div>${v.short ? `<div class="v-short">${esc(v.short)}</div>` : ''}</div>
     </div>
-    ${accepted ? `
-      <div class="rec">
+    ${v.accepted ? `
+      <div class="conf"><span class="conf-word">${esc(v.word)}</span>
+        <span class="conf-track"><span style="width:${pctTop}%"></span></span><span class="conf-pct">${pctTop}%</span></div>` : ''}
+    <h3 class="todo-h">${esc(ui.whatToDo)}</h3>
+    <ol class="steps">${v.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    <p class="rec-note">${esc(ui.note)}</p>
+    <details class="more"><summary>${esc(ui.more)}</summary>
+      ${v.accepted && rec ? `
         <dl>
-          <dt>Cause</dt><dd>${esc(rec.pathogen)}</dd>
-          <dt>Visible symptoms</dt><dd>${esc(rec.symptoms)}</dd>
-          <dt>Favourable conditions</dt><dd>${esc(rec.conditions)}</dd>
-          <dt>Management guidance</dt><dd>${esc(rec.management)}</dd>
+          <dt>${esc(ui.cause)}</dt><dd>${esc(rec.pathogen)}</dd>
+          <dt>${esc(ui.signs)}</dt><dd>${esc(rec.symptoms)}</dd>
+          <dt>${esc(ui.favors)}</dt><dd>${esc(rec.conditions)}</dd>
+          <dt>${esc(lang === 'tl' ? 'Buong payo' : 'Full advice')}</dt><dd>${esc(rec.management)}</dd>
         </dl>
-        ${rec.source ? `<p class="rec-source">Source: ${esc(rec.source)}</p>` : ''}
-        <p class="rec-note">${esc(RECOMMENDATIONS_STATUS)}</p>
+        ${rec.source ? `<p class="rec-source">${esc(ui.source)}: ${esc(rec.source)}</p>` : ''}` : `
+        <p>${esc(lang === 'tl' ? 'Pinakamalapit na hula (hindi tiyak)' : 'Closest guess (not reliable)')}: <b>${esc(r.className)}</b> ${pct(r.top)}</p>`}
+      <p class="muted">Model: ${esc(model.label)} (<code>${esc(model.id)}</code>)<br>
+        Threshold: ${esc(thr)} \u00b7 Inference ${r.inferenceMs.toFixed(1)} ms<br>${esc(SCORE_NOTE)}</p>
+      <div class="bars">${r.scores.map((x, i) => `
+        <div class="bar"><span>${esc(state.cfg.classOrder[i])}${i === r.idx ? ' \u2190 top' : ''}</span><span class="val">${pct(x)}</span>
+        <div class="track"><div class="fill" style="width:${(x * 100).toFixed(1)}%"></div></div></div>`).join('')}
       </div>
-      <p class="muted">${esc(SCORE_NOTE)}</p>`
-    : `<div class="note">${r.issue ? `<b>${esc(r.issue)}.</b> ` : ''}${esc(UNCERTAIN_EXPLANATION)}</div>`}
-    <details class="research"><summary>Research view (all scores)</summary>
-      <div class="bars">${r.scores.map((v, i) => `
-        <div class="bar"><span>${esc(state.cfg.classOrder[i])}${i === r.idx ? ' \u2190 top' : ''}</span><span class="val">${pct(v)}</span>
-        <div class="track"><div class="fill" style="width:${(v * 100).toFixed(1)}%"></div></div></div>`).join('')}
-      </div>
-      <p>Top 3: ${top3.map(([i, v]) => `${esc(state.cfg.classOrder[i])} ${pct(v)}`).join(', ')}<br>
+      <p class="muted">Top 3: ${top3.map(([i, x]) => `${esc(state.cfg.classOrder[i])} ${pct(x)}`).join(', ')}<br>
       Quality: brightness ${r.quality.mean.toFixed(0)}, contrast ${r.quality.std.toFixed(1)}, sharpness ${r.quality.sharpness.toFixed(0)}<br>
       Record: <code>${esc(entry.rec.id)}</code></p>
     </details>`;
@@ -289,22 +309,29 @@ function resultBlock(entry, heading) {
 function renderResult() {
   const cur = state.current;
   if (!cur) return;
+  const ui = UI[lang];
   const url = URL.createObjectURL(cur.blob);
   const opts = ['<option value="">Not recorded</option>'].concat(state.cfg.classOrder.map(c => `<option>${esc(c)}</option>`)).join('');
   $('resultBody').innerHTML = `
-    <div class="result-head">
-      <img src="${url}" alt="Analysed leaf area">
-      <div><div class="muted">Analysed area (224 \u00d7 224)</div><div class="muted"><code>${esc(cur.inputId)}</code></div></div>
+    <div class="result-top">
+      <img class="result-photo" src="${url}" alt="">
+      <div class="seg lang card-lang" role="group" aria-label="Wika / Language">
+        <button type="button" data-lang="tl" class="${lang === 'tl' ? 'active' : ''}">FIL</button>
+        <button type="button" data-lang="en" class="${lang === 'en' ? 'active' : ''}">EN</button>
+      </div>
     </div>
-    ${resultBlock(cur.primary, cur.paired ? 'First model' : '')}
-    ${cur.paired ? `<div class="pair">${resultBlock(cur.paired, 'Other model, same image')}</div>` : ''}
-    <label class="field">Reference label (researcher, optional)
-      <select id="refLabel">${opts}</select></label>
-    <div class="btn-row">
-      <button type="button" class="btn" id="closeResultBtn">${state.mode === 'live' ? 'Back to live' : 'Retake'}</button>
-      ${cur.paired ? '' : '<button type="button" class="btn secondary" id="pairBtn">Run the other model on this image</button>'}
-      <button type="button" class="btn secondary" id="saveImgBtn">Save image</button>
-    </div>`;
+    ${resultBlock(cur.primary, cur.paired ? t('firstModel') : '')}
+    ${cur.paired ? `<div class="pair">${resultBlock(cur.paired, t('otherModelSame'))}</div>` : ''}
+    <div class="actions">
+      <button type="button" class="btn big" id="closeResultBtn">${esc(state.mode === 'live' ? t('backLive') : ui.retake)}</button>
+      ${cur.paired ? '' : `<button type="button" class="btn secondary" id="pairBtn">${esc(ui.otherModel)}</button>`}
+      <button type="button" class="btn link" id="saveImgBtn">${esc(t('saveImage'))}</button>
+    </div>
+    <details class="more research-ref"><summary>Research</summary>
+      <label class="field">Reference label (researcher, optional)
+        <select id="refLabel">${opts}</select></label>
+      <p class="muted"><code>${esc(cur.inputId)}</code></p>
+    </details>`;
   const ref = $('refLabel');
   ref.value = cur.referenceLabel || '';
   ref.addEventListener('change', async () => {
@@ -320,12 +347,12 @@ function renderResult() {
 
 // ---------- live mode ----------
 function renderLiveResult(r) {
-  const accepted = r.status === 'accepted';
+  const v = verdict(r);
   els.liveResult.hidden = false;
-  els.liveResult.className = 'live-result' + (accepted ? '' : ' uncertain');
-  els.liveResult.innerHTML = accepted
-    ? `<div class="cls">${esc(r.className)}</div><div class="sub">Model score ${pct(r.top)} \u00b7 pause to read guidance</div>`
-    : `<div class="cls">${esc(UNCERTAIN_MESSAGE)}</div>${r.issue ? `<div class="sub">${esc(r.issue)}</div>` : ''}`;
+  els.liveResult.className = `live-result lvl-${v.level}`;
+  els.liveResult.innerHTML = `<div class="live-row"><span class="v-icon" aria-hidden="true">${v.icon}</span>
+    <span class="live-text"><span class="cls">${esc(v.title)}</span>
+    <span class="sub">${esc(v.accepted ? `${v.word} \u00b7 ${Math.round(r.top * 100)}%` : (v.short || v.word))} \u00b7 ${esc(t('pauseToRead'))}</span></span></div>`;
 }
 
 function renderLiveStats() {
@@ -371,8 +398,8 @@ async function liveTick() {
 }
 
 function startLive() {
-  if (!state.engine) { toast('No model loaded.'); return; }
-  if (!camera.ready) { toast('Camera is not ready.'); return; }
+  if (!state.engine) { toast(t('noModel')); return; }
+  if (!camera.ready) { toast(t('camNotReady')); return; }
   state.live = { id: store.newId('LIVE'), t0: performance.now(), startedAt: new Date().toISOString(), completed: 0, e2eSum: 0, infSum: 0,
     maxGap: 0, stalls: 0, errors: 0, lastDone: 0, stopped: false };
   els.guide.classList.add('live');
@@ -405,7 +432,7 @@ async function stopLive(reason = 'paused') {
 }
 
 function showLiveGuidanceButton() {
-  els.liveResult.insertAdjacentHTML('beforeend', '<div class="btn-row"><button type="button" class="btn" id="liveGuideBtn">Open result and guidance</button></div>');
+  els.liveResult.insertAdjacentHTML('beforeend', `<div class="btn-row"><button type="button" class="btn big" id="liveGuideBtn">${esc(t('openGuide'))}</button></div>`);
   $('liveGuideBtn').addEventListener('click', openLastLive);
 }
 
@@ -546,9 +573,27 @@ function renderAbout() {
     <p class="muted">App ${APP_VERSION} \u00b7 LiteRT.js ${LITERT_VERSION} \u00b7 input ${INPUT_SIZE}\u00d7${INPUT_SIZE} \u00b7 ${navigator.onLine ? 'online' : 'offline'} \u00b7 ${isStandalone() ? 'installed' : 'in browser'}</p>`;
 }
 
+// ---------- language ----------
+function applyLang() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  $('langItem').textContent = t('langItem');
+  if (!els.camMsg.hidden && state.camErr) els.camMsgText.textContent = camErrorText(state.camErr);
+  if (state.current && !$('resultSheet').hidden) renderResult();
+  if (state.lastLive && !els.liveResult.hidden && state.live) renderLiveResult(state.lastLive.r);
+}
+function changeLang(l) {
+  if (l === lang) return;
+  setLang(l);
+  applyLang();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) changeLang(b.dataset.lang); });
+$('langItem').addEventListener('click', () => { changeLang(lang === 'tl' ? 'en' : 'tl'); closeSheet('menuSheet'); });
+
 // ---------- startup ----------
 async function main() {
   const tStart = performance.now();
+  applyLang();
   updateMainBtn();
   refreshLogCount();
   if ('serviceWorker' in navigator) {
@@ -584,7 +629,7 @@ async function main() {
   }));
   if (!isStandalone() && !sessionStorage.getItem('installHint')) {
     sessionStorage.setItem('installHint', '1');
-    setTimeout(() => toast('Tip: Menu \u2192 Install on this phone to add the app icon', 4000), 1500);
+    setTimeout(() => toast(t('tipInstall'), 4000), 1500);
   }
 }
 
