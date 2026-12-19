@@ -2,7 +2,7 @@
 
 First version (0.1.0) of the research app from Chapter 3, built as an installable web app (PWA) so the same app works on Android and iPhone at no cost. After it is opened once over HTTPS and added to the home screen, it has its own icon, opens full screen and works with Wi-Fi and mobile data off.
 
-**Status: 12-class trained models (v0.3.3).** The phone app has exactly two models to compare, both seed 22 MobileNetV2 in int8 (2.6 MB each), made by the pipeline in `FINAL_THESIS/cnn12`: the **fine-tuned** model (default, threshold 0.5) and the **frozen baseline** (threshold 0.85). Seed 22 is deployed because its baseline + fine-tuned pair had the highest average validation macro F1 (Chapter 3 pair-selection rule). Both thresholds passed the Chapter 3 validation-only Wilson rule. Test results: fine-tuned 89.4% accuracy / 88.1% macro F1, frozen baseline 69.5% / 65.9% (details in `FINAL_THESIS/cnn12/results/summary.md`). The float32 versions stay in `cnn12/results/models` for the computer-side comparison only; they are not shipped in the app.
+**Status: 12-class trained models (v0.6.0).** The phone app has exactly two models to compare, both seed 11 MobileNetV2 in int8 (2.6 MB each), made by the pipeline in `FINAL_THESIS/03_CNN/cnn12`: the **fine-tuned** model (default, threshold 0.5) and the **frozen baseline** (threshold 0.9). They were retrained on 2026-12-19 with EXIF-upright photos and all 30 epochs (best validation-loss checkpoint). Seed 11 is deployed because its baseline + fine-tuned pair had the highest average validation macro F1 (Chapter 3 pair-selection rule). Both thresholds passed the Chapter 3 validation-only Wilson rule. Test results (int8): fine-tuned 90.5% accuracy / 88.0% macro F1, frozen baseline 69.2% / 64.5% (details in `FINAL_THESIS/03_CNN/cnn12/results/summary.md` and `exif_comparison.md`). The float32 versions stay in `03_CNN/cnn12/results/models` for the computer-side comparison only; they are not shipped in the app.
 
 ## What it does (mapped to Chapter 3, Table 1)
 
@@ -26,7 +26,7 @@ Records written: `app_start` (cold start, model load and camera times), `capture
 From WSL (no install needed, uses the existing Python):
 
 ```
-cd "/mnt/c/Users/Mc Ahron/Desktop/4th Year/2nd Sem/FINAL_THESIS/rice-leaf-app"
+cd "/mnt/c/Users/Mc Ahron/Desktop/4th Year/2nd Sem/FINAL_THESIS/04_App/rice-leaf-app"
 python3 -m http.server 8765
 ```
 
