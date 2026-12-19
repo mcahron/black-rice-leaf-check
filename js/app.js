@@ -264,12 +264,26 @@ function verdict(r) {
   return { accepted: false, icon: '\u2753', level: 'warn', title: ui.uncertainTitle, short: '', steps: ui.uncertainSteps, word: ui.notSure };
 }
 
+/** Class name and icon in the current language. */
+function classLabel(cls) {
+  const s = SIMPLE[cls];
+  return { icon: s ? s.icon : '\u2022', name: s ? s[lang].name : cls, level: s ? s.level : 'warn' };
+}
+
+function scoreRow(i, x, top) {
+  const c = classLabel(state.cfg.classOrder[i]);
+  const w = Math.max(x * 100, 1).toFixed(1);
+  return `<div class="score lvl-bar-${c.level}${top ? ' top' : ''}"><span class="s-ico" aria-hidden="true">${c.icon}</span>
+    <span class="s-name">${esc(c.name)}${top ? ` <span class="pill">${esc(t('topPill'))}</span>` : ''}</span><span class="s-pct">${pct(x)}</span>
+    <span class="s-track"><span style="width:${w}%"></span></span></div>`;
+}
+
 function resultBlock(entry, heading) {
   const { r, model } = entry;
   const ui = UI[lang];
   const v = verdict(r);
   const rec = RECOMMENDATIONS[r.className];
-  const top3 = r.scores.map((x, i) => [i, x]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const ranked = r.scores.map((x, i) => [i, x]).sort((a, b) => b[1] - a[1]);
   const thr = model.threshold === null || model.threshold === undefined ? 'none validated yet' : model.threshold;
   const pctTop = Math.round(r.top * 100);
   return `
@@ -296,13 +310,13 @@ function resultBlock(entry, heading) {
         <p>${esc(lang === 'tl' ? 'Pinakamalapit na hula (hindi tiyak)' : 'Closest guess (not reliable)')}: <b>${esc(r.className)}</b> ${pct(r.top)}</p>`}
       <p class="muted">Model: ${esc(model.label)} (<code>${esc(model.id)}</code>)<br>
         Threshold: ${esc(thr)} \u00b7 Inference ${r.inferenceMs.toFixed(1)} ms<br>${esc(SCORE_NOTE)}</p>
-      <div class="bars">${r.scores.map((x, i) => `
-        <div class="bar"><span>${esc(state.cfg.classOrder[i])}${i === r.idx ? ' \u2190 top' : ''}</span><span class="val">${pct(x)}</span>
-        <div class="track"><div class="fill" style="width:${(x * 100).toFixed(1)}%"></div></div></div>`).join('')}
-      </div>
-      <p class="muted">Top 3: ${top3.map(([i, x]) => `${esc(state.cfg.classOrder[i])} ${pct(x)}`).join(', ')}<br>
-      Quality: brightness ${r.quality.mean.toFixed(0)}, contrast ${r.quality.std.toFixed(1)}, sharpness ${r.quality.sharpness.toFixed(0)}<br>
-      Record: <code>${esc(entry.rec.id)}</code></p>
+      <h4 class="scores-h">${esc(t('scoresTitle'))}</h4>
+      <div class="scores">${ranked.slice(0, 3).map(([i, x], k) => scoreRow(i, x, k === 0)).join('')}</div>
+      <details class="all-scores"><summary>${esc(t('showAll'))}</summary>
+        <div class="scores">${ranked.slice(3).map(([i, x]) => scoreRow(i, x, false)).join('')}</div>
+      </details>
+      <p class="muted tiny">Quality: brightness ${r.quality.mean.toFixed(0)}, contrast ${r.quality.std.toFixed(1)}, sharpness ${r.quality.sharpness.toFixed(0)} \u00b7
+      Record <code>${esc(entry.rec.id)}</code></p>
     </details>`;
 }
 
@@ -311,7 +325,11 @@ function renderResult() {
   if (!cur) return;
   const ui = UI[lang];
   const url = URL.createObjectURL(cur.blob);
-  const opts = ['<option value="">Not recorded</option>'].concat(state.cfg.classOrder.map(c => `<option>${esc(c)}</option>`)).join('');
+  const refVal = cur.referenceLabel || '';
+  const chip = (value, icon, name) => `<button type="button" class="chip-btn${value === refVal ? ' on' : ''}" data-ref="${esc(value)}"
+      aria-pressed="${value === refVal}"><span aria-hidden="true">${icon}</span><span>${esc(name)}</span></button>`;
+  const chips = state.cfg.classOrder.map(c => { const l = classLabel(c); return chip(c, l.icon, l.name); }).join('')
+    + chip('', '\u2754', t('notRecorded'));
   $('resultBody').innerHTML = `
     <div class="result-top">
       <img class="result-photo" src="${url}" alt="">
@@ -327,19 +345,23 @@ function renderResult() {
       ${cur.paired ? '' : `<button type="button" class="btn secondary" id="pairBtn">${esc(ui.otherModel)}</button>`}
       <button type="button" class="btn link" id="saveImgBtn">${esc(t('saveImage'))}</button>
     </div>
-    <details class="more research-ref"><summary>Research</summary>
-      <label class="field">Reference label (researcher, optional)
-        <select id="refLabel">${opts}</select></label>
-      <p class="muted"><code>${esc(cur.inputId)}</code></p>
-    </details>`;
-  const ref = $('refLabel');
-  ref.value = cur.referenceLabel || '';
-  ref.addEventListener('change', async () => {
-    cur.referenceLabel = ref.value;
+    <details class="more research-ref"${cur.refOpen ? ' open' : ''}><summary>\uD83D\uDCDD ${esc(t('researchTitle'))}</summary>
+      <div class="ref-card">
+        <p class="ref-q">${esc(t('refQuestion'))}</p>
+        <div class="chip-grid" role="group" aria-label="${esc(t('refQuestion'))}">${chips}</div>
+        <p class="ref-saved" id="refSaved"${refVal ? '' : ' hidden'}>\u2714 ${esc(t('saved'))}</p>
+      </div>
+    </details>
+    <p class="photo-id">${esc(t('photoId'))}: ${esc(cur.inputId)}</p>`;
+  document.querySelectorAll('.chip-btn').forEach(b => b.addEventListener('click', async () => {
+    const value = b.dataset.ref;
+    cur.referenceLabel = value;
+    document.querySelectorAll('.chip-btn').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
     const ids = [cur.primary.rec.id].concat(cur.paired ? [cur.paired.rec.id] : []);
-    for (const id of ids) await store.updateRecord(id, { referenceLabel: ref.value || null });
-    toast('Reference label saved');
-  });
+    for (const id of ids) await store.updateRecord(id, { referenceLabel: value || null });
+    $('refSaved').hidden = !value;
+  }));
+  document.querySelector('.research-ref').addEventListener('toggle', e => { cur.refOpen = e.target.open; });
   $('closeResultBtn').addEventListener('click', () => closeSheet('resultSheet'));
   const pb = $('pairBtn'); if (pb) pb.addEventListener('click', runPaired);
   $('saveImgBtn').addEventListener('click', () => store.saveFile(`${cur.inputId}.png`, 'image/png', cur.blob));

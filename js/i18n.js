@@ -32,6 +32,9 @@ const S = {
     nowUsing: 'Gamit na ngayon: ',
     tipInstall: 'Tip: Menu \u2192 Install para magkaroon ng icon ang app',
     langItem: 'Wika / Language: English',
+    scoresTitle: 'Mga posibleng sagot', showAll: 'Ipakita lahat (12)', topPill: 'Pinakamataas',
+    researchTitle: 'Itala ang tamang sagot', refQuestion: 'Ano talaga ang nasa litrato? (para sa research)',
+    notRecorded: 'Hindi alam', saved: 'Naitala na', photoId: 'ID ng litrato',
     issues: {
       'Image too dark': 'Masyadong madilim',
       'Image too bright': 'Masyadong maliwanag',
@@ -59,6 +62,9 @@ const S = {
     nowUsing: 'Now using ',
     tipInstall: 'Tip: Menu \u2192 Install on this phone to add the app icon',
     langItem: 'Language / Wika: Filipino',
+    scoresTitle: 'Possible answers', showAll: 'Show all (12)', topPill: 'Top',
+    researchTitle: 'Record the true label', refQuestion: 'What is really in the photo? (for research)',
+    notRecorded: 'Not recorded', saved: 'Saved', photoId: 'Photo ID',
     issues: {
       'Image too dark': 'Too dark',
       'Image too bright': 'Too bright',
