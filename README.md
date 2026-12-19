@@ -2,7 +2,7 @@
 
 First version (0.1.0) of the research app from Chapter 3, built as an installable web app (PWA) so the same app works on Android and iPhone at no cost. After it is opened once over HTTPS and added to the home screen, it has its own icon, opens full screen and works with Wi-Fi and mobile data off.
 
-**Status: 12-class trained models (v0.3.0).** `models/models.json` lists the seed 33 frozen-baseline and fine-tuned MobileNetV2 models, each in float32 (8.5 MB) and int8 (2.6 MB), made by the pipeline in `FINAL_THESIS/cnn12`. Every confidence threshold passed the Chapter 3 validation-only Wilson rule: 0.5 for fine-tuned and 0.9 for baseline. The default model is fine-tuned int8. Test results are in `FINAL_THESIS/cnn12/results/summary.md`.
+**Status: 12-class trained models (v0.3.1).** `models/models.json` lists the seed 22 frozen-baseline and fine-tuned MobileNetV2 models, each in float32 (8.5 MB) and int8 (2.6 MB), made by the pipeline in `FINAL_THESIS/cnn12`. Seed 22 is deployed because its baseline + fine-tuned pair had the highest average validation macro F1 (Chapter 3 pair-selection rule). Every confidence threshold passed the Chapter 3 validation-only Wilson rule: fine-tuned int8 0.5, fine-tuned float32 0.55, baseline 0.85 (both formats). The default model is fine-tuned int8. Test results: fine-tuned int8 89.4% accuracy / 88.1% macro F1, fine-tuned float32 89.5% / 88.4%, baseline int8 69.5% / 65.9%, baseline float32 71.0% / 68.4% (details in `FINAL_THESIS/cnn12/results/summary.md`).
 
 ## What it does (mapped to Chapter 3, Table 1)
 

@@ -1,44 +1,44 @@
 {
-  "_comment": "classOrder MUST match cnn12/common.py CLASS_ORDER. Thresholds were chosen from validation data only (Chapter 3 Wilson rule, cnn12/export_and_threshold.py), separately for each model and format. Seed 33 is deployed because it had the highest fine-tuned validation accuracy.",
+  "_comment": "classOrder MUST match cnn12/common.py CLASS_ORDER. Thresholds were chosen from validation data only (Chapter 3 Wilson rule, cnn12/export_and_threshold.py), separately for each model and format. Seed 22 is deployed because its baseline + fine-tuned pair had the highest average validation macro F1 (Chapter 3 pair-selection rule).",
   "classOrder": ["Healthy", "Bacterial Leaf Blight", "Sheath Blight", "Leaf Blast", "Leaf Scald", "Brown Spot",
                  "Tungro", "Rice Hispa", "Bacterial Leaf Streak", "Narrow Brown Spot", "Golden Apple Snail", "Stem Borer Damage"],
-  "defaultModel": "finetuned-s33-int8",
+  "defaultModel": "finetuned-s22-int8",
   "models": [
     {
-      "id": "finetuned-s33-int8",
+      "id": "finetuned-s22-int8",
       "label": "Fine-tuned (int8, 2.6 MB)",
       "condition": "fine-tuned",
       "format": "int8",
-      "seed": 33,
-      "file": "models/mnv2_s33_finetuned_int8.tflite",
+      "seed": 22,
+      "file": "models/mnv2_s22_finetuned_int8.tflite",
       "threshold": 0.5
     },
     {
-      "id": "finetuned-s33-float32",
+      "id": "finetuned-s22-float32",
       "label": "Fine-tuned (float32, 8.5 MB)",
       "condition": "fine-tuned",
       "format": "float32",
-      "seed": 33,
-      "file": "models/mnv2_s33_finetuned_float32.tflite",
-      "threshold": 0.5
+      "seed": 22,
+      "file": "models/mnv2_s22_finetuned_float32.tflite",
+      "threshold": 0.55
     },
     {
-      "id": "baseline-s33-int8",
+      "id": "baseline-s22-int8",
       "label": "Frozen baseline (int8, 2.6 MB)",
       "condition": "baseline",
       "format": "int8",
-      "seed": 33,
-      "file": "models/mnv2_s33_baseline_int8.tflite",
-      "threshold": 0.9
+      "seed": 22,
+      "file": "models/mnv2_s22_baseline_int8.tflite",
+      "threshold": 0.85
     },
     {
-      "id": "baseline-s33-float32",
+      "id": "baseline-s22-float32",
       "label": "Frozen baseline (float32, 8.5 MB)",
       "condition": "baseline",
       "format": "float32",
-      "seed": 33,
-      "file": "models/mnv2_s33_baseline_float32.tflite",
-      "threshold": 0.9
+      "seed": 22,
+      "file": "models/mnv2_s22_baseline_float32.tflite",
+      "threshold": 0.85
     }
   ]
 }
