@@ -264,13 +264,14 @@ function resultBlock(entry, heading) {
     </div>
     ${accepted ? `
       <div class="rec">
-        <span class="draft-tag">${esc(RECOMMENDATIONS_STATUS)}</span>
         <dl>
           <dt>Cause</dt><dd>${esc(rec.pathogen)}</dd>
           <dt>Visible symptoms</dt><dd>${esc(rec.symptoms)}</dd>
           <dt>Favourable conditions</dt><dd>${esc(rec.conditions)}</dd>
           <dt>Management guidance</dt><dd>${esc(rec.management)}</dd>
         </dl>
+        ${rec.source ? `<p class="rec-source">Source: ${esc(rec.source)}</p>` : ''}
+        <p class="rec-note">${esc(RECOMMENDATIONS_STATUS)}</p>
       </div>
       <p class="muted">${esc(SCORE_NOTE)}</p>`
     : `<div class="note">${r.issue ? `<b>${esc(r.issue)}.</b> ` : ''}${esc(UNCERTAIN_EXPLANATION)}</div>`}
@@ -540,7 +541,8 @@ function renderAbout() {
     ${placeholder ? '<div class="note"><b>Placeholder models.</b> The current models give fake scores so the app can be tested before training. Do not use their results.</div>' : ''}
     <p>Classifies one selected leaf or plant area into ${state.cfg.classOrder.length} categories: ${state.cfg.classOrder.map(esc).join(', ')}.</p>
     <p class="muted">The square is a positioning guide only. The app does not find lesions, measure severity or classify mixed infections.
-      ${esc(SCORE_NOTE)} Recommendations: ${esc(RECOMMENDATIONS_STATUS)}.</p>
+      ${esc(SCORE_NOTE)}</p>
+    <p class="muted">Advice is general guidance written from PhilRice, the Rice Research and Development Institute (Sri Lanka), the TNAU Agritech Portal and University of Arkansas Extension. ${esc(RECOMMENDATIONS_STATUS)}</p>
     <p class="muted">App ${APP_VERSION} \u00b7 LiteRT.js ${LITERT_VERSION} \u00b7 input ${INPUT_SIZE}\u00d7${INPUT_SIZE} \u00b7 ${navigator.onLine ? 'online' : 'offline'} \u00b7 ${isStandalone() ? 'installed' : 'in browser'}</p>`;
 }
 

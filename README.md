@@ -13,7 +13,7 @@ First version (0.1.0) of the research app from Chapter 3, built as an installabl
 | Live classification, one inference at a time, pause | `js/app.js` (`liveTick`, `stopLive`) |
 | Baseline / fine-tuned switch, same preprocessing | model chooser; `js/preprocess.js` is shared by every model |
 | Paired run on the same saved crop | result screen, "Run the other model on this image" |
-| Recommendations linked to labels | `js/recommendations.js` (**DRAFT, needs agricultural review**) |
+| Recommendations linked to labels | `js/recommendations.js` (general guidance from PhilRice, RRDI Sri Lanka, TNAU Agritech and University of Arkansas Extension; each class shows its source) |
 | Uncertain message below the validation threshold | `decide()` in `js/preprocess.js`; per-model `threshold` in `models.json` |
 | Offline operation | `sw.js` caches the app, models and the LiteRT.js runtime |
 | Research records and export | `js/store.js` (IndexedDB), Log, Export CSV / JSON + images |
