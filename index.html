@@ -172,12 +172,13 @@
     <div class="sheet-card">
       <button class="sheet-close" type="button" data-close aria-label="Close">&times;</button>
       <h2 data-i18n="mSettings">Test settings</h2>
-      <label class="field">Test phone ID <input id="setDevice" type="text" placeholder="e.g. Phone A, Redmi Note 12, Android 14"></label>
-      <label class="field">Tester <input id="setTester" type="text" placeholder="Initials"></label>
-      <label class="field">Session or condition note <input id="setSession" type="text" placeholder="e.g. Layug visit 1, overcast"></label>
-      <label class="field">Live analysis interval (ms) <input id="setInterval" type="number" min="100" step="50"></label>
-      <label class="check"><input id="setLogFrames" type="checkbox"> Log every live frame (large logs)</label>
-      <p class="muted">These values are saved on this phone and written into every record.</p>
+      <p class="muted" data-i18n="setIntro"></p>
+      <label class="field"><span data-i18n="setDevice">Test phone ID</span> <input id="setDevice" type="text" placeholder="Redmi Note 12, Android 14"><small class="field-help" data-i18n="setDeviceHelp"></small></label>
+      <label class="field"><span data-i18n="setTester">Tester</span> <input id="setTester" type="text" placeholder="MA"><small class="field-help" data-i18n="setTesterHelp"></small></label>
+      <label class="field"><span data-i18n="setSession">Session note</span> <input id="setSession" type="text" placeholder="Layug visit 1"><small class="field-help" data-i18n="setSessionHelp"></small></label>
+      <label class="field"><span data-i18n="setInterval">Live interval (ms)</span> <input id="setInterval" type="number" min="100" step="50"><small class="field-help" data-i18n="setIntervalHelp"></small></label>
+      <label class="check"><input id="setLogFrames" type="checkbox"> <span><span data-i18n="setLogFrames">Log every live frame</span><small class="field-help" data-i18n="setLogFramesHelp"></small></span></label>
+      <p class="set-saved" id="setSaved" hidden></p>
     </div>
   </section>
 

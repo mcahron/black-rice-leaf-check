@@ -644,10 +644,23 @@ function fillSettings() {
   $('setDevice').value = settings.deviceLabel; $('setTester').value = settings.tester; $('setSession').value = settings.session;
   $('setInterval').value = settings.liveIntervalMs; $('setLogFrames').checked = settings.logLiveFrames;
 }
-[['setDevice', 'deviceLabel'], ['setTester', 'tester'], ['setSession', 'session']].forEach(([id, key]) =>
-  $(id).addEventListener('change', e => { settings[key] = e.target.value.trim(); saveSettings(); }));
-$('setInterval').addEventListener('change', e => { settings.liveIntervalMs = Math.max(100, Number(e.target.value) || DEFAULT_LIVE_INTERVAL_MS); saveSettings(); });
-$('setLogFrames').addEventListener('change', e => { settings.logLiveFrames = e.target.checked; saveSettings(); });
+// Settings save on every edit (debounced) and on change, with a visible "Saved".
+let savedTimer, inputTimer;
+function settingsSaved() {
+  saveSettings();
+  const el = $('setSaved'); el.textContent = t('setSavedMsg'); el.hidden = false;
+  clearTimeout(savedTimer); savedTimer = setTimeout(() => { el.hidden = true; }, 2000);
+}
+[['setDevice', 'deviceLabel'], ['setTester', 'tester'], ['setSession', 'session']].forEach(([id, key]) => {
+  const save = e => { if (settings[key] === e.target.value.trim()) return; settings[key] = e.target.value.trim(); settingsSaved(); };
+  $(id).addEventListener('input', e => { clearTimeout(inputTimer); inputTimer = setTimeout(() => save(e), 400); });
+  $(id).addEventListener('change', e => { clearTimeout(inputTimer); save(e); });
+});
+$('setInterval').addEventListener('change', e => {
+  settings.liveIntervalMs = Math.max(100, Number(e.target.value) || DEFAULT_LIVE_INTERVAL_MS);
+  e.target.value = settings.liveIntervalMs; settingsSaved();
+});
+$('setLogFrames').addEventListener('change', e => { settings.logLiveFrames = e.target.checked; settingsSaved(); });
 
 function renderInstall() {
   let html;
