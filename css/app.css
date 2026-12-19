@@ -251,3 +251,5 @@ details.research summary { cursor: pointer; }
 .about-classes { display: flex; flex-wrap: wrap; gap: 6px; }
 .about-classes span { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
 .menu-offline.warn { background: #fdf4e3; color: #8a5a00; }
+.sheet-back { display: inline-flex; align-items: center; gap: 2px; border: 0; background: #e8f3ea; color: #1f6b35; font-weight: 700; font-size: 15px; border-radius: 999px; padding: 6px 14px 6px 10px; margin: 0 0 10px; }
+.sheet-back[hidden] { display: none; }

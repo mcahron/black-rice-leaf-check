@@ -66,14 +66,48 @@ function toast(msg, ms = 2600) {
   els.toast.textContent = msg; els.toast.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { els.toast.hidden = true; }, ms);
 }
-function openSheet(id) { $(id).hidden = false; }
-function closeSheet(id) { $(id).hidden = true; }
-document.addEventListener('click', e => {
+// A sheet opened from the Menu goes back to the Menu when the user closes it
+// (X, "< Menu", tapping outside, Esc or the phone's Back button). Sheets opened
+// elsewhere close to the camera screen.
+const anySheetOpen = () => [...document.querySelectorAll('.sheet')].some(s => !s.hidden);
+let histPushed = false, ignorePop = false;
+function openSheet(id, fromMenu = false) {
+  const s = $(id);
+  s.dataset.back = fromMenu ? 'menu' : '';
+  const card = s.querySelector('.sheet-card');
+  let bb = card.querySelector('.sheet-back');
+  if (fromMenu && !bb) {
+    bb = document.createElement('button');
+    bb.type = 'button'; bb.className = 'sheet-back'; bb.dataset.close = '';
+    card.prepend(bb);
+  }
+  if (bb) { bb.hidden = !fromMenu; bb.textContent = '\u2039 ' + t('menu'); }
+  s.hidden = false;
+  if (!histPushed) { history.pushState({ brlSheet: true }, ''); histPushed = true; }
+}
+function closeSheet(id) {
+  $(id).hidden = true;
+  // Drop our history entry once no sheet is open (deferred: userClose may reopen the Menu).
+  setTimeout(() => { if (histPushed && !anySheetOpen()) { histPushed = false; ignorePop = true; history.back(); } }, 0);
+}
+function userClose(id) {
+  const back = $(id).dataset.back === 'menu';
+  closeSheet(id);
+  if (back) { $(id).dataset.back = ''; renderMenu(); openSheet('menuSheet'); }
+}
+const topSheet = () => [...document.querySelectorAll('.sheet')].filter(s => !s.hidden).pop();
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && topSheet()) userClose(topSheet().id); });
+window.addEventListener('popstate', () => {
+  if (ignorePop) { ignorePop = false; return; }
+  histPushed = false;
+  const s = topSheet();
+  if (s) userClose(s.id);
+});document.addEventListener('click', e => {
   const close = e.target.closest('[data-close]');
-  if (close) closeSheet(close.closest('.sheet').id);
-  else if (e.target.classList.contains('sheet')) closeSheet(e.target.id);
+  if (close) userClose(close.closest('.sheet').id);
+  else if (e.target.classList.contains('sheet')) userClose(e.target.id);
   const open = e.target.closest('[data-open]');
-  if (open) { closeSheet('menuSheet'); onOpen(open.dataset.open); openSheet(open.dataset.open); }
+  if (open) { const fromMenu = !!open.closest('#menuSheet'); closeSheet('menuSheet'); onOpen(open.dataset.open); openSheet(open.dataset.open, fromMenu); }
 });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = v => (v * 100).toFixed(1) + '%';
@@ -533,7 +567,7 @@ els.fileInput.addEventListener('change', async () => {
 });
 $('logBtn').addEventListener('click', () => { onOpen('logSheet'); openSheet('logSheet'); });
 $('menuBtn').addEventListener('click', () => { renderMenu(); openSheet('menuSheet'); });
-$('menuModel').addEventListener('click', () => { closeSheet('menuSheet'); renderModelList(); openSheet('modelSheet'); });
+$('menuModel').addEventListener('click', () => { closeSheet('menuSheet'); renderModelList(); openSheet('modelSheet', true); });
 
 async function offlineReady() {
   try {
