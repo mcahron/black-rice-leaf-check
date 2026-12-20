@@ -750,7 +750,7 @@ const XL = {
 const XL_HELP = [
   ['Petsa at oras / Date and time', 'Kailan sinuri, oras sa Pilipinas.', 'When the photo was checked, Philippine time.'],
   ['Uri / Source', 'Kuha (camera), Litrato (gallery), Ibang model (parehong litrato, ibang model), Live.', 'Capture (camera), Photo (gallery), Other model (same photo, other model), Live.'],
-  ['Model', 'Fine-tuned (pangunahing model) o Frozen (baseline na pinaghahambingan).', 'Fine-tuned (main model) or Frozen (comparison baseline).'],
+  ['Model', 'Fine-tuned (pangunahing model) o Pretrained (frozen; ang pretrained na MobileNetV2 na hindi binago, pinaghahambingan).', 'Fine-tuned (main model) or Pretrained (frozen: the pretrained MobileNetV2 left unchanged, the comparison model).'],
   ['Hula / Prediction', 'Ang class na may pinakamataas na score.', 'The class with the highest score.'],
   ['Score', 'Score ng model para sa hula (0-100%). Hindi ito tindi ng sakit.', 'The model score for the prediction (0-100%). Not disease severity.'],
   ['Status', 'Sigurado = tinanggap; Hindi sigurado = mas mababa sa threshold; Malabo = hindi magamit ang litrato.', 'Sure = accepted; Not sure = below the threshold; Unclear = photo not usable.'],

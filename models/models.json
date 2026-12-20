@@ -15,7 +15,7 @@
     },
     {
       "id": "baseline-s11-int8",
-      "label": "Frozen baseline (2.6 MB)",
+      "label": "Pretrained (frozen) (2.6 MB)",
       "condition": "baseline",
       "format": "int8",
       "seed": 11,
