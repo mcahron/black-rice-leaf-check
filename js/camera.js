@@ -160,12 +160,28 @@ export async function grabFromFile(file, canvas) {
   return out;
 }
 
-/** Decode a picture file upright (EXIF applied). Falls back to <img> on older Safari. */
+/**
+ * Decode a picture file upright (EXIF applied). Older Safari rejects the
+ * imageOrientation option; there the <img> path is used, because <img> always
+ * turns phone photos upright, while a plain createImageBitmap may not.
+ */
 async function decodeImage(file) {
   if (typeof createImageBitmap === 'function') {
     try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { /* try next */ }
-    try { return await createImageBitmap(file); } catch { /* try next */ }
   }
+  try {
+    return await decodeWithImg(file);
+  } catch {
+    if (typeof createImageBitmap === 'function') {
+      try { return await createImageBitmap(file); } catch { /* fall through */ }
+    }
+    const e = new Error('This picture could not be opened.');
+    e.name = 'BadImage';
+    throw e;
+  }
+}
+
+async function decodeWithImg(file) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
@@ -174,10 +190,6 @@ async function decodeImage(file) {
     await img.decode();
     if (!img.naturalWidth) throw new Error('empty');
     return { width: img.naturalWidth, height: img.naturalHeight, drawSource: img, close: null };
-  } catch {
-    const e = new Error('This picture could not be opened.');
-    e.name = 'BadImage';
-    throw e;
   } finally {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }

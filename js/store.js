@@ -114,18 +114,30 @@ export async function toJSON(records, meta) {
   return JSON.stringify({ meta, records, images }, null, 1);
 }
 
-/** Save a file: share sheet on phones when available, otherwise a download. */
-export async function saveFile(name, mime, content) {
+/**
+ * Save a file: share sheet on phones when available, otherwise a download.
+ * iPhones refuse the share sheet (NotAllowedError) when building the file took
+ * too long after the tap; then onBlocked(file) is called so the app can ask
+ * for one more tap.
+ */
+export async function saveFile(name, mime, content, onBlocked) {
   const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
   const file = new File([blob], name, { type: mime });
   const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: name }); return 'shared'; }
-    catch (e) { if (e.name === 'AbortError') return 'cancelled'; }
+    catch (e) {
+      if (e.name === 'AbortError') return 'cancelled';
+      if (e.name === 'NotAllowedError' && onBlocked) return onBlocked(file);
+    }
   }
+  download(blob, name);
+  return 'downloaded';
+}
+
+export function download(blob, name) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-  return 'downloaded';
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }

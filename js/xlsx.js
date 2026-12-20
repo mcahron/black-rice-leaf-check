@@ -25,7 +25,7 @@ function cell(ref, v, style) {
 
 function sheetXml(sh) {
   const { rows, pct = [], wrap = [], minWidth = 8, maxWidth = 40 } = sh;
-  const nCols = Math.max(...rows.map(r => r.length));
+  const nCols = rows.reduce((m, r) => Math.max(m, r.length), 0);
   const widths = Array.from({ length: nCols }, (_, c) => {
     let w = minWidth;
     for (const r of rows) {

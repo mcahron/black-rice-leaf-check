@@ -85,7 +85,7 @@ button { font: inherit; cursor: pointer; }
 
 /* Sheets */
 .sheet { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .5); display: flex; align-items: flex-end; justify-content: center; }
-.sheet-card { position: relative; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--panel); color: var(--ink);
+.sheet-card { position: relative; width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; background: var(--panel); color: var(--ink);
   border-radius: 18px 18px 0 0; padding: 18px 18px calc(20px + var(--safe-bottom)); -webkit-overflow-scrolling: touch; }
 .sheet-card h2 { margin: 0 32px 6px 0; font-size: 20px; }
 .sheet-card h3 { font-size: 15px; margin: 18px 0 6px; }
@@ -315,7 +315,7 @@ details.research summary { cursor: pointer; }
 .chip-btn.small { min-height: 0; padding: 6px 12px; font-size: 13px; border-radius: 999px; }
 .set-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); }
 .set-row:first-child { border-top: 0; }
-.set-select { flex: none; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+.set-select { flex: none; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
 .switch { flex: none; appearance: none; -webkit-appearance: none; width: 50px; height: 30px; border-radius: 999px; background: #c9d1c7; position: relative; cursor: pointer; transition: background .15s; margin: 0; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .15s; }
 .switch:checked { background: var(--accent); }
@@ -328,3 +328,7 @@ details.research summary { cursor: pointer; }
   .log-cards { max-height: 52dvh; }
   .guide { width: min(70vw, 62dvh, 420px); }
 }
+
+/* v0.6.2 iPhone: one more tap to open the share sheet for a finished export */
+.save-tap { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(110px + var(--safe-bottom)); z-index: 30;
+  max-width: 92vw; border-radius: 999px; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -68,6 +68,33 @@ function toast(msg, ms = 2600) {
   els.toast.textContent = msg; els.toast.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { els.toast.hidden = true; }, ms);
 }
+// iPhone: the share sheet needs a fresh tap when the file took long to build.
+let saveTapTimer = null;
+function askTapToSave(file) {
+  let b = $('saveTapBtn');
+  if (!b) {
+    b = document.createElement('button');
+    b.type = 'button'; b.id = 'saveTapBtn'; b.className = 'btn big save-tap';
+    document.body.appendChild(b);
+  }
+  b.textContent = '\u2B07\uFE0F ' + t('tapToSave') + ': ' + file.name;
+  b.hidden = false;
+  els.toast.hidden = true;
+  b.onclick = async () => {
+    b.hidden = true; clearTimeout(saveTapTimer);
+    try { await navigator.share({ files: [file], title: file.name }); }
+    catch (e) { if (e.name !== 'AbortError') store.download(file, file.name); }
+  };
+  clearTimeout(saveTapTimer); saveTapTimer = setTimeout(() => { b.hidden = true; }, 30000);
+  return 'pending';
+}
+const saveOut = (name, mime, content) => store.saveFile(name, mime, content, askTapToSave);
+function afterExport(how, format, details) {
+  if (how === 'cancelled') return;
+  log(baseRecord('export', { success: true, details: { format, ...details, delivery: how } }));
+  if (how !== 'pending') toast(t('exported'));
+}
+
 // A sheet opened from the Menu goes back to the Menu when the user closes it
 // (X, "< Menu", tapping outside, Esc or the phone's Back button). Sheets opened
 // elsewhere close to the camera screen.
@@ -158,6 +185,7 @@ async function selectModel(id, reason) {
     const ms = performance.now() - t0;
     showModelChip(target);
     settings.modelId = target.id; saveSettings();
+    keepRuntimeOffline();
     if (reason === 'switch') log(baseRecord('model_switch', { success: true, details: { from, to: target.id, loadMs: Math.round(ms) } }));
     return { ok: true, ms };
   } catch (e) {
@@ -170,6 +198,21 @@ async function selectModel(id, reason) {
   } finally {
     els.mainBtn.disabled = false;
   }
+}
+
+/**
+ * Ask the service worker to keep the LiteRT.js runtime files this phone used
+ * (on the first visit they download before the worker is in control, so the
+ * model would not load later without internet).
+ */
+async function keepRuntimeOffline() {
+  try {
+    if (!navigator.serviceWorker) return;
+    const reg = await navigator.serviceWorker.ready;
+    const urls = [...new Set(performance.getEntriesByType('resource').map(e => e.name)
+      .filter(u => { try { return new URL(u).hostname === 'cdn.jsdelivr.net'; } catch { return false; } }))];
+    if (urls.length && reg.active) reg.active.postMessage({ type: 'cache-runtime', urls });
+  } catch { /* offline copy is best effort */ }
 }
 
 const isFineTuned = m => /fine/i.test(m.condition || '');
@@ -424,7 +467,7 @@ function renderResult() {
   document.querySelector('.research-ref').addEventListener('toggle', e => { cur.refOpen = e.target.open; });
   $('closeResultBtn').addEventListener('click', () => closeSheet('resultSheet'));
   const pb = $('pairBtn'); if (pb) pb.addEventListener('click', runPaired);
-  $('saveImgBtn').addEventListener('click', () => store.saveFile(`${cur.inputId}.png`, 'image/png', cur.blob));
+  $('saveImgBtn').addEventListener('click', () => saveOut(`${cur.inputId}.png`, 'image/png', cur.blob));
 }
 
 // ---------- live mode ----------
@@ -582,7 +625,9 @@ async function offlineReady() {
     if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return false;
     const c = await caches.open((await caches.keys()).find(k => k.startsWith('brl-')) || 'none');
     const m = state.model ? await c.match(new URL(state.model.file, location.href).href, { ignoreSearch: true }) : null;
-    return !!(await c.match('./index.html', { ignoreSearch: true })) && (!state.model || !!m);
+    // The LiteRT.js runtime (from the CDN) is needed too, not only the app files.
+    const runtime = (await c.keys()).some(r => r.url.includes('cdn.jsdelivr.net') && r.url.endsWith('.wasm'));
+    return !!(await c.match('./index.html', { ignoreSearch: true })) && (!state.model || !!m) && runtime;
   } catch { return false; }
 }
 async function renderMenu() {
@@ -749,15 +794,11 @@ async function buildWorkbook(recs) {
 }
 $('exportCsvBtn').addEventListener('click', async () => {
   const recs = await store.allRecords();
-  await store.saveFile(`trial-log-${stamp()}.xlsx`, XLSX_MIME, await buildWorkbook(recs));
-  log(baseRecord('export', { success: true, details: { format: 'xlsx', records: recs.length } }));
-  toast(t('exported'));
+  afterExport(await saveOut(`trial-log-${stamp()}.xlsx`, XLSX_MIME, await buildWorkbook(recs)), 'xlsx', { records: recs.length });
 });
 $('exportCsvRaw').addEventListener('click', async () => {
   const recs = await store.allRecords();
-  await store.saveFile(`trial-log-${stamp()}.csv`, 'text/csv', store.toCSV(recs, state.cfg.classOrder));
-  log(baseRecord('export', { success: true, details: { format: 'csv', records: recs.length } }));
-  toast(t('exported'));
+  afterExport(await saveOut(`trial-log-${stamp()}.csv`, 'text/csv', store.toCSV(recs, state.cfg.classOrder)), 'csv', { records: recs.length });
 });
 $('exportJsonBtn').addEventListener('click', async () => {
   const recs = await store.allRecords();
@@ -800,9 +841,7 @@ $('exportJsonBtn').addEventListener('click', async () => {
     `Exported ${new Date().toISOString()} - app ${APP_VERSION} - ${recs.length} records, ${inputs.length} photos`,
   ].join('\r\n') });
   const zip = await makeZip(files);
-  await store.saveFile(`trial-log-${stamp()}.zip`, 'application/zip', zip);
-  log(baseRecord('export', { success: true, details: { format: 'zip', records: recs.length, photos: inputs.length } }));
-  toast(t('exported'));
+  afterExport(await saveOut(`trial-log-${stamp()}.zip`, 'application/zip', zip), 'zip', { records: recs.length, photos: inputs.length });
 });
 $('clearLogBtn').addEventListener('click', async () => {
   if (!confirm(t('clearConfirm'))) return;
@@ -931,8 +970,11 @@ async function main() {
   }));
   if (!isStandalone() && !sessionStorage.getItem('installHint')) {
     sessionStorage.setItem('installHint', '1');
-    setTimeout(() => toast(t('tipInstall'), 4000), 1500);
+    setTimeout(() => { if (!anySheetOpen()) toast(t('tipInstall'), 4000); }, 1500);
   }
+  // Ask the browser not to clear the research log and offline files when the
+  // phone is low on space (Safari may otherwise clear unused site data).
+  try { if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch { /* not supported */ }
 }
 
 document.addEventListener('visibilitychange', async () => {
